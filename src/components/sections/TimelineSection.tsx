@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
+import { TIMELINE_ENTRIES, type TimelineKind } from '../../data/experience';
+import { SplitText } from '../motion/SplitText';
+import { useReducedMotion } from '../../hooks/useMediaPreferences';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const KIND_BADGE: Record<TimelineKind, string> = {
+  Education: 'border-blue-400/40 bg-blue-500/15 text-blue-200',
+  Internship: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
+  Competition: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+  Program: 'border-violet-400/40 bg-violet-500/15 text-violet-200',
+  Project: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200',
+};
+
+export function TimelineSection({
+  onOpenMedia,
+}: {
+  onOpenMedia: (payload: { type: 'image' | 'pdf'; src: string; title: string; desc: string }) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const [expandedId, setExpandedId] = useState<string>(TIMELINE_ENTRIES[0].id);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || !containerRef.current || !lineRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        lineRef.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: 'top 75%',
+            end: 'bottom 75%',
+            scrub: 0.4,
+          },
+        }
+      );
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
+  return (
+    <section id="experience" className="relative overflow-x-clip bg-[#090E1D] py-14 sm:py-16">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+              04 // Verified Timeline
+            </span>
+            <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
+              <SplitText text="Education, internship & competitions." />
+            </h2>
+          </div>
+          <p className="max-w-sm text-xs text-slate-400 sm:text-sm">
+            Every milestone clearly distinguishes academic coursework, internship delivery, hackathon rankings, and training programs.
+          </p>
+        </div>
+
+        <div ref={containerRef} className="relative mt-8 pl-8 sm:pl-10">
+          {/* Background Static Rail */}
+          <div
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 left-3 w-px bg-slate-800 sm:left-4"
+          />
+          {/* GSAP Scroll-Drawn Active Rail */}
+          <div
+            ref={lineRef}
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 left-3 w-px origin-top bg-gradient-to-b from-cyan-400 via-blue-500 to-violet-500 sm:left-4"
+          />
+
+          <div className="space-y-6">
+            {TIMELINE_ENTRIES.map((entry) => {
+              const isExpanded = expandedId === entry.id;
+              return (
+                <div key={entry.id} className="relative">
+                  {/* Milestone Node */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-6 -left-[25px] h-3.5 w-3.5 rounded-full border-2 transition-colors sm:-left-[29px] ${
+                      isExpanded
+                        ? 'border-cyan-300 bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]'
+                        : 'border-slate-600 bg-slate-950'
+                    }`}
+                  />
+
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/55 transition-colors hover:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? '' : entry.id)}
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-start justify-between gap-4 p-5 text-left"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              KIND_BADGE[entry.kind]
+                            }`}
+                          >
+                            {entry.kind}
+                          </span>
+                          <span className="font-mono text-xs text-slate-400">{entry.period}</span>
+                          <span className="text-slate-600">•</span>
+                          <span className="font-mono text-xs text-slate-400">{entry.location}</span>
+                        </div>
+                        <h3 className="mt-2 font-['Space_Grotesk'] text-lg font-bold text-white">
+                          {entry.title}
+                        </h3>
+                        <p className="text-xs font-medium text-cyan-300">{entry.organization}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                          {entry.summary}
+                        </p>
+                      </div>
+
+                      <ChevronDown
+                        className={`mt-1 h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-cyan-300' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t border-slate-800/80 px-5 pt-4 pb-5">
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                          {entry.highlights.map((h, i) => (
+                            <li key={i} className="flex gap-2">
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            {entry.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-0.5 font-mono text-[10px] text-slate-300"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {entry.certificatePdf && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onOpenMedia({
+                                    type: 'pdf',
+                                    src: entry.certificatePdf!,
+                                    title: entry.title,
+                                    desc: `${entry.organization} — ${entry.period}`,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/10 px-3 py-1.5 font-mono text-[11px] text-cyan-200 hover:bg-cyan-500/20"
+                              >
+                                <FileText className="h-3.5 w-3.5" /> View PDF
+                              </button>
+                            )}
+                            {entry.certificateImage && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onOpenMedia({
+                                    type: 'image',
+                                    src: entry.certificateImage!,
+                                    title: entry.title,
+                                    desc: `${entry.organization} — ${entry.period}`,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-200 hover:bg-amber-500/20"
+                              >
+                                View Leaderboard Proof
+                              </button>
+                            )}
+                            {entry.verifyUrl && (
+                              <a
+                                href={entry.verifyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-slate-300 hover:border-cyan-400/60 hover:text-white"
+                              >
+                                Verify <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
