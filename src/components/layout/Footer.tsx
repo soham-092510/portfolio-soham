@@ -1,13 +1,17 @@
 import { PROFILE } from '../../data/profile';
 import { Code2, Mail, ArrowUp } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
+import { SGLogoMark } from '../ui/SGLogoMark';
 
 export function Footer({ onScrollTo }: { onScrollTo: (id: string) => void }) {
   return (
     <footer className="border-t border-slate-800/80 bg-[#040711] px-6 py-12 text-slate-400">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 md:flex-row">
         <div className="text-center md:text-left">
-          <div className="flex items-center justify-center gap-2 md:justify-start">
+          <div className="flex items-center justify-center gap-2.5 md:justify-start">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/35 bg-slate-900/90">
+              <SGLogoMark size={22} />
+            </span>
             <span className="font-['Space_Grotesk'] text-lg font-bold text-white">
               Soham Haridas Gaikwad
             </span>

@@ -18,7 +18,21 @@
   </g>
   <circle cx="930" cy="315" r="155" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.5" />
   <circle cx="930" cy="315" r="105" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6" />
-  <circle cx="930" cy="315" r="46" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-width="2" />
+  <circle cx="930" cy="315" r="46" fill="#050814" stroke="#22D3EE" stroke-width="2" />
+  <path
+    d="M926.5 303.5H917.5C914.2 303.5 912 305.7 912 308.8C912 311.9 914.2 314 917.8 314.6L922.2 315.3C925.5 315.9 927.2 318.1 927.2 321.2C927.2 324.5 924.8 326.5 921.2 326.5H911.8"
+    stroke="#EC4899"
+    stroke-width="4.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M947.5 307C945.9 304.6 943.4 303.5 940.3 303.5C934.8 303.5 931.8 307.4 931.8 315C931.8 322.6 934.8 326.5 940.3 326.5C944.8 326.5 947.8 323.8 947.8 319.6V315.4H939.8"
+    stroke="#22D3EE"
+    stroke-width="4.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
   <circle cx="805" cy="225" r="8" fill="#22D3EE" />
   <circle cx="1055" cy="240" r="8" fill="#8B5CF6" />
   <circle cx="1030" cy="425" r="8" fill="#10B981" />

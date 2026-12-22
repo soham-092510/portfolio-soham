@@ -5,6 +5,7 @@ import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { MagneticButton } from '../motion/MagneticButton';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 import { HERO_HOTSPOTS, type HeroHotspot } from '../../data/hotspots';
 
@@ -207,6 +208,20 @@ export function HeroSection({
               </span>
             </div>
 
+            {/* Interactive GSAP Proximity Neural Grid */}
+            <div className="mt-4 hidden rounded-2xl border border-slate-800/80 bg-slate-950/75 px-3.5 py-2.5 sm:block">
+              <ProximityScaleMatrix
+                rows={2}
+                cols={16}
+                shape="plus"
+                palette="cyan-pink"
+                radius={115}
+                minScale={0.65}
+                maxScale={2.1}
+                label="PROXIMITY FIELD // AI COMPUTE MATRIX"
+              />
+            </div>
+
             {/* Primary / Secondary / Resume CTAs */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <MagneticButton
@@ -316,16 +331,23 @@ export function HeroSection({
                 </div>
               </div>
 
-              {/* Interactive System Pills */}
-              <div className="mt-3.5 flex flex-wrap justify-center gap-1.5">
+              {/* Interactive System Pills with GSAP Proximity Scale */}
+              <ProximityGridContainer
+                radius={130}
+                maxScale={1.12}
+                minScale={0.97}
+                liftY={-3}
+                className="mt-3.5 flex flex-wrap justify-center gap-1.5"
+              >
                 {HERO_HOTSPOTS.map((spot) => {
                   const active = activeSpot?.id === spot.id;
                   return (
                     <button
                       key={spot.id}
                       type="button"
+                      data-proximity-item=""
                       onClick={() => setActiveSpot(spot)}
-                      className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition-all ${
+                      className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors ${
                         active
                           ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_12px_rgba(34,211,238,0.35)]'
                           : 'border-slate-700/80 bg-slate-950/75 text-slate-300 hover:border-cyan-400/60 hover:text-white'
@@ -339,7 +361,7 @@ export function HeroSection({
                     </button>
                   );
                 })}
-              </div>
+              </ProximityGridContainer>
 
               {/* Active System Insight Panel */}
               <AnimatePresence mode="wait">

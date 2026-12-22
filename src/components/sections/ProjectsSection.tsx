@@ -7,6 +7,7 @@ import { SplitText } from '../motion/SplitText';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { AnchorWaveCanvas } from '../motion/AnchorWaveCanvas';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { ArchitectureDiagram } from '../case-studies/ArchitectureDiagram';
 
 const CATEGORIES: { id: 'all' | ProjectCategory; label: string }[] = [
@@ -213,8 +214,22 @@ export function ProjectsSection({
           </motion.div>
         </div>
 
+        {/* Interactive GSAP Proximity Architecture Signal Strip */}
+        <div className="mt-7 rounded-2xl border border-slate-800/80 bg-slate-950/75 px-4 py-3 backdrop-blur-md">
+          <ProximityScaleMatrix
+            rows={2}
+            cols={20}
+            shape="dot"
+            palette="violet-blue"
+            radius={130}
+            minScale={0.6}
+            maxScale={2.2}
+            label="SYSTEM MATRIX // ARCHITECTURE PROXIMITY NODES"
+          />
+        </div>
+
         {/* Complete Filterable Engineering Index */}
-        <div className="mt-10">
+        <div className="mt-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-cyan-400" />
@@ -223,10 +238,17 @@ export function ProjectsSection({
               </h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <ProximityGridContainer
+              radius={135}
+              maxScale={1.11}
+              minScale={0.97}
+              liftY={-3}
+              className="flex flex-wrap items-center gap-2"
+            >
               {skillFilter && (
                 <button
                   type="button"
+                  data-proximity-item=""
                   onClick={onClearSkillFilter}
                   className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500 px-3 py-1.5 font-mono text-xs font-semibold text-slate-950 hover:bg-cyan-400"
                 >
@@ -239,6 +261,7 @@ export function ProjectsSection({
                 <button
                   key={cat.id}
                   type="button"
+                  data-proximity-item=""
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     categoryFilter === cat.id
@@ -249,13 +272,20 @@ export function ProjectsSection({
                   {cat.label}
                 </button>
               ))}
-            </div>
+            </ProximityGridContainer>
           </div>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <ProximityGridContainer
+            radius={280}
+            maxScale={1.038}
+            minScale={0.99}
+            liftY={-5}
+            className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+          >
             {galleryProjects.map((project, idx) => (
               <motion.div
                 key={project.id}
+                data-proximity-item=""
                 layout
                 initial={{ opacity: 0, x: idx % 2 === 0 ? -36 : 36, y: 16 }}
                 whileInView={{ opacity: 1, x: 0, y: 0 }}
@@ -319,7 +349,7 @@ export function ProjectsSection({
                 </SpotlightCard>
               </motion.div>
             ))}
-          </div>
+          </ProximityGridContainer>
         </div>
       </div>
     </section>

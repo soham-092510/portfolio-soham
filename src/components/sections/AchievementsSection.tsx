@@ -21,6 +21,7 @@ import {
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 import type { MediaModalPayload } from '../ui/MediaModal';
@@ -99,11 +100,18 @@ export function AchievementsSection({
           </p>
         </div>
 
-        {/* Verified Stats Strip */}
-        <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {/* Verified Stats Strip with GSAP Proximity Scale */}
+        <ProximityGridContainer
+          radius={240}
+          maxScale={1.06}
+          minScale={0.98}
+          liftY={-5}
+          className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4"
+        >
           {ACHIEVEMENT_STATS.map((stat, idx) => (
             <motion.div
               key={stat.id}
+              data-proximity-item=""
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
@@ -120,7 +128,7 @@ export function AchievementsSection({
               </SpotlightCard>
             </motion.div>
           ))}
-        </div>
+        </ProximityGridContainer>
 
         {/* Flagship Competition Spotlight: Hack Devengers 2.0 */}
         {ACHIEVEMENT_HIGHLIGHTS.map((item) => (
@@ -196,6 +204,20 @@ export function AchievementsSection({
             </div>
           </div>
         ))}
+
+        {/* Interactive GSAP Credential Proximity Strip */}
+        <div className="mt-7 rounded-2xl border border-amber-400/20 bg-slate-950/75 px-4 py-3 backdrop-blur-md">
+          <ProximityScaleMatrix
+            rows={2}
+            cols={18}
+            shape="diamond"
+            palette="amber-violet"
+            radius={120}
+            minScale={0.62}
+            maxScale={2.15}
+            label="CREDENTIAL PULSE // PROXIMITY GRID"
+          />
+        </div>
 
         {/* Certificate Deck Header + Mode Switcher */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
@@ -429,13 +451,20 @@ export function AchievementsSection({
             </div>
           </div>
         ) : (
-          /* MODE 2: Complete Expandable Certificates Grid */
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          /* MODE 2: Complete Expandable Certificates Grid with GSAP Proximity Scale */
+          <ProximityGridContainer
+            radius={270}
+            maxScale={1.035}
+            minScale={0.99}
+            liftY={-4}
+            className="mt-6 grid gap-4 md:grid-cols-2"
+          >
             {CERTIFICATES.map((cert) => {
               const isExpanded = expandedCertId === cert.id;
               return (
                 <div
                   key={cert.id}
+                  data-proximity-item=""
                   className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/55 transition-colors hover:border-slate-700"
                 >
                   <div className="flex flex-col gap-4 p-5 sm:flex-row">
@@ -539,7 +568,7 @@ export function AchievementsSection({
                 </div>
               );
             })}
-          </div>
+          </ProximityGridContainer>
         )}
       </div>
     </section>

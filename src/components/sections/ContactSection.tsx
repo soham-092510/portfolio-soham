@@ -12,6 +12,7 @@ import {
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 type FormStatus =
@@ -247,8 +248,15 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            <ProximityGridContainer
+              radius={150}
+              maxScale={1.09}
+              minScale={0.97}
+              liftY={-4}
+              className="grid grid-cols-2 gap-3 pt-2"
+            >
               <a
+                data-proximity-item=""
                 href={PROFILE.socials[0].href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -257,6 +265,7 @@ export function ContactSection() {
                 <GitHubIcon className="h-4 w-4" /> GitHub
               </a>
               <a
+                data-proximity-item=""
                 href={PROFILE.socials[1].href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -265,6 +274,7 @@ export function ContactSection() {
                 <LinkedInIcon className="h-4 w-4" /> LinkedIn
               </a>
               <a
+                data-proximity-item=""
                 href={PROFILE.socials[2].href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -273,6 +283,7 @@ export function ContactSection() {
                 <Code2 className="h-4 w-4" /> LeetCode
               </a>
               <a
+                data-proximity-item=""
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -280,6 +291,20 @@ export function ContactSection() {
               >
                 <FileText className="h-4 w-4" /> Resume PDF
               </a>
+            </ProximityGridContainer>
+
+            {/* Interactive GSAP Proximity Signal Matrix */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 backdrop-blur-md">
+              <ProximityScaleMatrix
+                rows={4}
+                cols={14}
+                shape="dot"
+                palette="cyan-pink"
+                radius={115}
+                minScale={0.55}
+                maxScale={2.2}
+                label="NEURAL LINK // PROXIMITY GRID"
+              />
             </div>
           </div>
 

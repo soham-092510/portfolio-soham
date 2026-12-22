@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, FileText, RotateCcw } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
+import { SGLogoMark } from '../ui/SGLogoMark';
 
 const NAV_ITEMS = [
   { id: 'hero', label: 'Home' },
@@ -66,28 +67,8 @@ export function Navbar({
           className="group flex items-center gap-2.5 text-slate-100"
           aria-label="Soham Gaikwad Home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/35 bg-slate-900/90 transition-colors group-hover:border-cyan-300">
-            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path
-                d="M22 25.5C22 22.46 24.46 20 27.5 20H35"
-                stroke="#22D3EE"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M22 25.5C22 28.54 24.46 31 27.5 31H30.5C33.54 31 36 33.46 36 36.5C36 39.54 33.54 42 30.5 42H21"
-                stroke="#F8FAFC"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M44 26V36C44 39.31 41.31 42 38 42H35"
-                stroke="#8B5CF6"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <circle cx="44" cy="20.5" r="3.2" fill="#22D3EE" />
-            </svg>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/35 bg-slate-900/90 shadow-[0_0_16px_rgba(34,211,238,0.18)] transition-all group-hover:scale-105 group-hover:border-pink-400/60 group-hover:shadow-[0_0_20px_rgba(236,72,153,0.3)]">
+            <SGLogoMark size={26} />
           </span>
           <div className="hidden sm:block">
             <span className="block font-['Space_Grotesk'] text-sm font-bold tracking-tight text-white">

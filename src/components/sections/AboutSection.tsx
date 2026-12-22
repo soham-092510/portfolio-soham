@@ -5,6 +5,7 @@ import { PROFILE } from '../../data/profile';
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 import { EngineerPassCard } from '../ui/EngineerPassCard';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
@@ -206,6 +207,20 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
             {/* SVG Path CPU Circuit Animation */}
             <CpuCircuitTelemetry />
 
+            {/* Interactive GSAP Proximity Scale Matrix */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/90 p-4">
+              <ProximityScaleMatrix
+                rows={4}
+                cols={12}
+                shape="diamond"
+                palette="cyan-pink"
+                radius={120}
+                minScale={0.6}
+                maxScale={2.2}
+                label="GSAP PROXIMITY // NODE MATRIX"
+              />
+            </div>
+
             {/* Arca-inspired 3D Bending & Flippable Digital Engineer Pass */}
             <EngineerPassCard />
           </div>
@@ -229,28 +244,35 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
               ))}
             </motion.div>
 
-            {/* 3 Engineering Pillars with 3D Perspective Tilt */}
-            <div className="grid gap-3.5 sm:grid-cols-3">
+            {/* 3 Engineering Pillars with GSAP Proximity Scale + Spotlight */}
+            <ProximityGridContainer
+              radius={250}
+              maxScale={1.04}
+              minScale={0.985}
+              liftY={-5}
+              className="grid gap-3.5 sm:grid-cols-3"
+            >
               {PROFILE.pillars.map((pillar, i) => {
                 const icons = [Layers, Cpu, ShieldCheck];
                 const Icon = icons[i % icons.length];
                 return (
-                  <SpotlightCard
-                    key={pillar.title}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/55 p-4 transition-colors hover:border-cyan-400/50"
-                  >
-                    <Icon className="h-5 w-5 text-cyan-400" />
-                    <h3 className="mt-2.5 text-sm font-semibold text-white">{pillar.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {pillar.description}
-                    </p>
-                    <span className="mt-2.5 inline-block font-mono text-[10px] text-cyan-300">
-                      {pillar.metric}
-                    </span>
-                  </SpotlightCard>
+                  <div key={pillar.title} data-proximity-item="">
+                    <SpotlightCard
+                      className="h-full rounded-2xl border border-slate-800 bg-slate-900/55 p-4 transition-colors hover:border-cyan-400/50"
+                    >
+                      <Icon className="h-5 w-5 text-cyan-400" />
+                      <h3 className="mt-2.5 text-sm font-semibold text-white">{pillar.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                        {pillar.description}
+                      </p>
+                      <span className="mt-2.5 inline-block font-mono text-[10px] text-cyan-300">
+                        {pillar.metric}
+                      </span>
+                    </SpotlightCard>
+                  </div>
                 );
               })}
-            </div>
+            </ProximityGridContainer>
 
             {/* Interactive "Currently Exploring" Module */}
             <div className="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 sm:p-5">
@@ -258,15 +280,22 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
                 <Compass className="h-4 w-4 text-violet-400" />
                 Currently Exploring
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <ProximityGridContainer
+                radius={135}
+                maxScale={1.12}
+                minScale={0.97}
+                liftY={-3}
+                className="mt-2.5 flex flex-wrap gap-2"
+              >
                 {PROFILE.currentlyExploring.map((item) => {
                   const active = item.id === activeExplore.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
+                      data-proximity-item=""
                       onClick={() => setSelectedExploreId(item.id)}
-                      className={`rounded-xl border px-3 py-1.5 font-mono text-xs transition-all ${
+                      className={`rounded-xl border px-3 py-1.5 font-mono text-xs transition-colors ${
                         active
                           ? 'border-violet-400/60 bg-violet-500/15 text-violet-200'
                           : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
@@ -276,7 +305,7 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
                     </button>
                   );
                 })}
-              </div>
+              </ProximityGridContainer>
               <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3.5">
                 <p className="text-sm font-semibold text-white">{activeExplore.subtitle}</p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-300">{activeExplore.focus}</p>

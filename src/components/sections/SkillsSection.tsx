@@ -5,6 +5,7 @@ import { SKILL_KEYCAPS, CORE_CS_TOPICS, type SkillKeycap } from '../../data/skil
 import { PROJECTS, type ProjectItem } from '../../data/projects';
 import { SplitText } from '../motion/SplitText';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 
 const ACCENT_STYLES = {
@@ -66,61 +67,75 @@ export function SkillsSection({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4">
+              <ProximityGridContainer
+                radius={175}
+                maxScale={1.11}
+                minScale={0.965}
+                liftY={-5}
+                className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4"
+              >
                 {SKILL_KEYCAPS.map((key) => {
                   const isActive = key.id === selectedSkill.id;
                   return (
-                    <button
-                      key={key.id}
-                      type="button"
-                      onClick={() => setSelectedSkill(key)}
-                      aria-pressed={isActive}
-                      className={`keycap-3d group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left ${
-                        isActive
-                          ? 'is-active border-cyan-400 bg-slate-800/95 ring-1 ring-cyan-400/50'
-                          : 'border-slate-700/80 bg-slate-900/95 hover:border-slate-500'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                            ACCENT_STYLES[key.accent]
-                          }`}
-                        >
-                          {key.code}
+                    <div key={key.id} data-proximity-item="">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSkill(key)}
+                        aria-pressed={isActive}
+                        className={`keycap-3d group relative flex h-full w-full flex-col justify-between rounded-2xl border p-3.5 text-left ${
+                          isActive
+                            ? 'is-active border-cyan-400 bg-slate-800/95 ring-1 ring-cyan-400/50'
+                            : 'border-slate-700/80 bg-slate-900/95 hover:border-slate-500'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                              ACCENT_STYLES[key.accent]
+                            }`}
+                          >
+                            {key.code}
+                          </span>
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                              isActive ? 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]' : 'bg-slate-700'
+                            }`}
+                          />
+                        </div>
+                        <span className="mt-3 block font-['Space_Grotesk'] text-xs font-semibold text-slate-100 sm:text-sm">
+                          {key.name}
                         </span>
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                            isActive ? 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]' : 'bg-slate-700'
-                          }`}
-                        />
-                      </div>
-                      <span className="mt-3 block font-['Space_Grotesk'] text-xs font-semibold text-slate-100 sm:text-sm">
-                        {key.name}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-[9px] text-slate-500">
-                        {key.projectIds.length} {key.projectIds.length === 1 ? 'project' : 'projects'}
-                      </span>
-                    </button>
+                        <span className="mt-0.5 block font-mono text-[9px] text-slate-500">
+                          {key.projectIds.length} {key.projectIds.length === 1 ? 'project' : 'projects'}
+                        </span>
+                      </button>
+                    </div>
                   );
                 })}
-              </div>
+              </ProximityGridContainer>
 
-              {/* CS Core Strip */}
+              {/* CS Core Strip with GSAP Proximity Scale */}
               <div className="mt-6 border-t border-slate-800/80 pt-4">
                 <span className="font-mono text-[10px] tracking-widest text-slate-400 uppercase">
                   Computer Science Foundations (SPIT CSE)
                 </span>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <ProximityGridContainer
+                  radius={120}
+                  maxScale={1.16}
+                  minScale={0.97}
+                  liftY={-3}
+                  className="mt-2.5 flex flex-wrap gap-1.5"
+                >
                   {CORE_CS_TOPICS.map((topic) => (
                     <span
                       key={topic}
-                      className="rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1 font-mono text-[10px] text-slate-300"
+                      data-proximity-item=""
+                      className="cursor-default rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1 font-mono text-[10px] text-slate-300 transition-colors hover:border-emerald-400/50 hover:text-emerald-200"
                     >
                       {topic}
                     </span>
                   ))}
-                </div>
+                </ProximityGridContainer>
               </div>
             </div>
           </div>
@@ -210,6 +225,20 @@ export function SkillsSection({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Live Proximity Signal Bars */}
+              <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950/85 p-3.5">
+                <ProximityScaleMatrix
+                  rows={2}
+                  cols={14}
+                  shape="bar"
+                  palette="emerald-cyan"
+                  radius={115}
+                  minScale={0.65}
+                  maxScale={2.1}
+                  label="SIGNAL MATRIX // HOVER OR CLICK"
+                />
               </div>
             </motion.div>
           </div>
