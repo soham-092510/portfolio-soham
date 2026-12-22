@@ -253,14 +253,14 @@ export function ProjectsSection({
           </div>
 
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {galleryProjects.map((project) => (
+            {galleryProjects.map((project, idx) => (
               <motion.div
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, x: idx % 2 === 0 ? -36 : 36, y: 16 }}
+                whileInView={{ opacity: 1, x: 0, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.45, delay: (idx % 3) * 0.05, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SpotlightCard className="group flex h-full flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/65 p-5 backdrop-blur-md transition-colors hover:border-cyan-400/50">
                   <div>

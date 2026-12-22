@@ -9,6 +9,7 @@ import { JarvisCursorHUD } from './components/motion/JarvisCursorHUD';
 import { NeonRainCanvas } from './components/motion/NeonRainCanvas';
 import { CinematicIntro } from './components/motion/CinematicIntro';
 import { CurtainReveal } from './components/motion/CurtainReveal';
+import { ScrollFlowTracks } from './components/motion/ScrollFlowTracks';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HeroSection } from './components/sections/HeroSection';
@@ -145,6 +146,7 @@ export default function App() {
         className="origin-top"
       >
         <HeroSection onScrollTo={scrollToSection} onOpenProject={openProjectById} />
+        <ScrollFlowTracks onOpenProject={openProjectById} />
         <CurtainReveal>
           <AboutSection onScrollTo={scrollToSection} />
         </CurtainReveal>
