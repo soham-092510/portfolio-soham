@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -7,6 +7,8 @@ import { PROJECTS, type ProjectItem } from './data/projects';
 import { ScrollProgress } from './components/motion/ScrollProgress';
 import { JarvisCursorHUD } from './components/motion/JarvisCursorHUD';
 import { NeonRainCanvas } from './components/motion/NeonRainCanvas';
+import { CinematicIntro } from './components/motion/CinematicIntro';
+import { CurtainReveal } from './components/motion/CurtainReveal';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HeroSection } from './components/sections/HeroSection';
@@ -30,6 +32,8 @@ export default function App() {
     null
   );
   const reduced = useReducedMotion();
+  const [introActive, setIntroActive] = useState<boolean>(() => !reduced);
+  const [zoomSettled, setZoomSettled] = useState<boolean>(false);
 
   useEffect(() => {
     if (reduced) return;
@@ -58,12 +62,12 @@ export default function App() {
 
   useEffect(() => {
     if (!lenisRef.current) return;
-    if (activeProject || activeMedia) {
+    if (activeProject || activeMedia || introActive) {
       lenisRef.current.stop();
     } else {
       lenisRef.current.start();
     }
-  }, [activeProject, activeMedia]);
+  }, [activeProject, activeMedia, introActive]);
 
   const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -112,27 +116,61 @@ export default function App() {
         Skip to main content
       </a>
 
+      <CinematicIntro active={introActive} onComplete={() => setIntroActive(false)} />
       <ScrollProgress />
       <NeonRainCanvas />
       <JarvisCursorHUD />
-      <Navbar onScrollTo={scrollToSection} />
+      <Navbar
+        onScrollTo={scrollToSection}
+        onReplayIntro={() => {
+          window.scrollTo({ top: 0 });
+          setZoomSettled(false);
+          setIntroActive(true);
+        }}
+      />
 
-      <main id="main-content">
+      {/* Portfolio Zoom + Cinematic Smooth Reveal */}
+      <motion.main
+        id="main-content"
+        initial={reduced ? false : { scale: 0.93, opacity: 0.65 }}
+        animate={{
+          scale: introActive && !reduced ? 0.93 : 1,
+          opacity: introActive && !reduced ? 0.65 : 1,
+        }}
+        transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+        onAnimationComplete={() => {
+          if (!introActive) setZoomSettled(true);
+        }}
+        style={zoomSettled ? { transform: 'none' } : undefined}
+        className="origin-top"
+      >
         <HeroSection onScrollTo={scrollToSection} onOpenProject={openProjectById} />
-        <AboutSection onScrollTo={scrollToSection} />
-        <ProjectsSection
-          onSelectProject={setActiveProject}
-          skillFilter={skillFilter}
-          onClearSkillFilter={() => setSkillFilter(null)}
-        />
-        <SkillsSection
-          onFilterProjectsBySkill={handleFilterBySkill}
-          onSelectProject={setActiveProject}
-        />
-        <TimelineSection onOpenMedia={setActiveMedia} />
-        <AchievementsSection onOpenMedia={setActiveMedia} />
-        <ContactSection />
-      </main>
+        <CurtainReveal>
+          <AboutSection onScrollTo={scrollToSection} />
+        </CurtainReveal>
+        <CurtainReveal>
+          <ProjectsSection
+            onSelectProject={setActiveProject}
+            skillFilter={skillFilter}
+            onClearSkillFilter={() => setSkillFilter(null)}
+          />
+        </CurtainReveal>
+        <CurtainReveal>
+          <SkillsSection
+            onFilterProjectsBySkill={handleFilterBySkill}
+            onSelectProject={setActiveProject}
+          />
+        </CurtainReveal>
+        <CurtainReveal>
+          <TimelineSection onOpenMedia={setActiveMedia} />
+        </CurtainReveal>
+        <CurtainReveal>
+          <AchievementsSection onOpenMedia={setActiveMedia} />
+        </CurtainReveal>
+        <CurtainReveal>
+          <ContactSection />
+        </CurtainReveal>
+      </motion.main>
 
       <Footer onScrollTo={scrollToSection} />
 

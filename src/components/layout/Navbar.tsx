@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, FileText } from 'lucide-react';
+import { Menu, X, FileText, RotateCcw } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 
 const NAV_ITEMS = [
@@ -15,8 +15,10 @@ const NAV_ITEMS = [
 
 export function Navbar({
   onScrollTo,
+  onReplayIntro,
 }: {
   onScrollTo: (sectionId: string) => void;
+  onReplayIntro?: () => void;
 }) {
   const [activeId, setActiveId] = useState('hero');
   const [scrolled, setScrolled] = useState(false);
@@ -127,8 +129,19 @@ export function Navbar({
           })}
         </ul>
 
-        {/* Right Resume CTA + Mobile Toggle */}
+        {/* Right Resume CTA + Replay Intro + Mobile Toggle */}
         <div className="flex items-center gap-2">
+          {onReplayIntro && (
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              title="Replay SG Cinematic Intro"
+              aria-label="Replay SG Cinematic Intro"
+              className="hidden h-8 w-8 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/80 text-pink-300 transition-colors hover:border-pink-400/70 hover:text-pink-200 sm:inline-flex"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
           <a
             href={PROFILE.resumeUrl}
             target="_blank"
