@@ -9,6 +9,7 @@ import {
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 import type { MediaModalPayload } from '../ui/MediaModal';
 
 export function AchievementsSection({
@@ -20,6 +21,7 @@ export function AchievementsSection({
 
   return (
     <section id="achievements" className="relative overflow-x-clip bg-[#050814] py-14 sm:py-16">
+      <SectionWebGLBackdrop variant="ghost-fibers" />
       <div aria-hidden="true" className="bg-lab-grid pointer-events-none absolute inset-0 opacity-45" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">

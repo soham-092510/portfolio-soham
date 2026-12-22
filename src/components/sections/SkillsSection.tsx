@@ -5,6 +5,7 @@ import { SKILL_KEYCAPS, CORE_CS_TOPICS, type SkillKeycap } from '../../data/skil
 import { PROJECTS, type ProjectItem } from '../../data/projects';
 import { SplitText } from '../motion/SplitText';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 
 const ACCENT_STYLES = {
   cyan: 'border-cyan-400/45 text-cyan-300 bg-cyan-500/10',
@@ -27,6 +28,7 @@ export function SkillsSection({
 
   return (
     <section id="skills" className="relative overflow-x-clip bg-[#050814] py-14 sm:py-16">
+      <SectionWebGLBackdrop variant="neon-glyphs" />
       <div aria-hidden="true" className="bg-lab-grid pointer-events-none absolute inset-0 opacity-50" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">

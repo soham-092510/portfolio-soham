@@ -5,6 +5,7 @@ import { PROFILE } from '../../data/profile';
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 const CUBE_FACES = [
@@ -116,6 +117,7 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
 
   return (
     <section id="about" className="relative overflow-x-clip bg-[#090E1D] py-14 sm:py-16">
+      <SectionWebGLBackdrop variant="line-spiral" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
