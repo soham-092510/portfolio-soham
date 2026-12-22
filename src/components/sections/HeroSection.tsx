@@ -5,6 +5,7 @@ import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { MagneticButton } from '../motion/MagneticButton';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
+import { DotPortraitCanvas } from '../3d/DotPortraitCanvas';
 import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
 import { HERO_HOTSPOTS, type HeroHotspot } from '../../data/hotspots';
 
@@ -128,6 +129,7 @@ export function HeroSection({
   const [roleIdx, setRoleIdx] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [activeSpot, setActiveSpot] = useState<HeroHotspot | null>(HERO_HOTSPOTS[0]);
+  const [portraitMode, setPortraitMode] = useState<'dots' | 'photo'>('dots');
   const [imgError, setImgError] = useState(false);
   const [cursorTilt, setCursorTilt] = useState({ rx: 0, ry: 0 });
 
@@ -508,7 +510,9 @@ export function HeroSection({
                   />
 
                   <div className="relative h-full w-full overflow-hidden rounded-full border-2 border-cyan-400/50 bg-[#050814] shadow-[0_0_40px_rgba(34,211,238,0.28)]">
-                    {!imgError ? (
+                    {portraitMode === 'dots' ? (
+                      <DotPortraitCanvas src={PROFILE.profileImage} alt={PROFILE.name} />
+                    ) : !imgError ? (
                       <img
                         src={PROFILE.profileImage}
                         alt={PROFILE.name}
@@ -568,10 +572,14 @@ export function HeroSection({
                   </div>
                 )}
 
-                {/* Live Corner Telemetry Micro-Readout */}
-                <div className="pointer-events-none absolute bottom-2 left-2 z-20 hidden rounded-lg border border-slate-800 bg-slate-950/80 px-2 py-1 font-mono text-[9px] text-slate-400 sm:block">
-                  ORBITAL_SYNC: <span className="text-cyan-300">ACTIVE</span>
-                </div>
+                {/* Live Corner Telemetry Micro-Readout + 3D Dot Portrait Mode Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setPortraitMode((m) => (m === 'dots' ? 'photo' : 'dots'))}
+                  className="absolute bottom-2 left-2 z-30 rounded-lg border border-cyan-400/40 bg-slate-950/85 px-2.5 py-1 font-mono text-[9px] font-semibold text-cyan-300 transition-colors hover:border-pink-400 hover:text-pink-200"
+                >
+                  MODE: {portraitMode === 'dots' ? '3D DOT MATRIX' : 'HOLO PHOTO'}
+                </button>
                 <div className="pointer-events-none absolute right-2 bottom-2 z-20 hidden rounded-lg border border-slate-800 bg-slate-950/80 px-2 py-1 font-mono text-[9px] text-slate-400 sm:block">
                   LOC: <span className="text-orange-300">SPIT.MUMBAI</span>
                 </div>

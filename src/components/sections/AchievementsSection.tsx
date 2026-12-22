@@ -1,6 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Award, ExternalLink, FileText, Maximize2, ChevronDown } from 'lucide-react';
+import {
+  Award,
+  ExternalLink,
+  FileText,
+  Maximize2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Pause,
+  LayoutGrid,
+  GalleryHorizontalEnd,
+} from 'lucide-react';
 import {
   ACHIEVEMENT_HIGHLIGHTS,
   ACHIEVEMENT_STATS,
@@ -10,7 +22,18 @@ import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
+import { useReducedMotion } from '../../hooks/useMediaPreferences';
 import type { MediaModalPayload } from '../ui/MediaModal';
+
+const CARD_THEMES = [
+  { border: 'border-amber-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(251,191,36,0.35)]', grad: 'from-amber-950/75 via-slate-900/95 to-slate-950', pill: 'border-amber-400/40 bg-amber-500/15 text-amber-200' },
+  { border: 'border-cyan-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(34,211,238,0.35)]', grad: 'from-cyan-950/75 via-slate-900/95 to-slate-950', pill: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200' },
+  { border: 'border-violet-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(168,85,247,0.35)]', grad: 'from-violet-950/75 via-slate-900/95 to-slate-950', pill: 'border-violet-400/40 bg-violet-500/15 text-violet-200' },
+  { border: 'border-emerald-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(16,185,129,0.35)]', grad: 'from-emerald-950/75 via-slate-900/95 to-slate-950', pill: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200' },
+  { border: 'border-blue-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(59,130,246,0.35)]', grad: 'from-blue-950/75 via-slate-900/95 to-slate-950', pill: 'border-blue-400/40 bg-blue-500/15 text-blue-200' },
+  { border: 'border-pink-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(236,72,153,0.35)]', grad: 'from-pink-950/75 via-slate-900/95 to-slate-950', pill: 'border-pink-400/40 bg-pink-500/15 text-pink-200' },
+  { border: 'border-indigo-400/50', glow: 'shadow-[0_20px_50px_-15px_rgba(99,102,241,0.35)]', grad: 'from-indigo-950/75 via-slate-900/95 to-slate-950', pill: 'border-indigo-400/40 bg-indigo-500/15 text-indigo-200' },
+];
 
 export function AchievementsSection({
   onOpenMedia,
@@ -18,6 +41,37 @@ export function AchievementsSection({
   onOpenMedia: (payload: MediaModalPayload) => void;
 }) {
   const [expandedCertId, setExpandedCertId] = useState<string>(CERTIFICATES[0].id);
+  const [viewMode, setViewMode] = useState<'deck' | 'grid'>('deck');
+  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [autoSlide, setAutoSlide] = useState<boolean>(true);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (viewMode !== 'deck' || !autoSlide || reduced) return;
+    const timer = setInterval(() => {
+      setActiveIdx((i) => (i + 1) % CERTIFICATES.length);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, [viewMode, autoSlide, reduced]);
+
+  const prevCert = () => {
+    setAutoSlide(false);
+    setActiveIdx((i) => (i - 1 + CERTIFICATES.length) % CERTIFICATES.length);
+  };
+
+  const nextCert = () => {
+    setAutoSlide(false);
+    setActiveIdx((i) => (i + 1) % CERTIFICATES.length);
+  };
+
+  // Compute circular offset (-3..+3) for Protein-Bars fanned deck
+  const getOffset = (idx: number) => {
+    const n = CERTIFICATES.length;
+    let diff = idx - activeIdx;
+    if (diff > n / 2) diff -= n;
+    if (diff < -n / 2) diff += n;
+    return diff;
+  };
 
   return (
     <section id="achievements" className="relative overflow-x-clip bg-[#050814] py-14 sm:py-16">
@@ -41,7 +95,7 @@ export function AchievementsSection({
             </SparklingNeonWrap>
           </div>
           <p className="max-w-md text-xs text-slate-400 sm:text-sm">
-            Real competition rankings, internship records, and issuer-verified technical certificates. Click any thumbnail or button to inspect full evidence.
+            Real competition rankings, internship records, and issuer-verified certificates. Slide or drag the fanned deck or open any credential fullscreen.
           </p>
         </div>
 
@@ -143,117 +197,350 @@ export function AchievementsSection({
           </div>
         ))}
 
-        {/* Expandable Verified Certificates Gallery */}
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {CERTIFICATES.map((cert) => {
-            const isExpanded = expandedCertId === cert.id;
-            return (
-              <div
-                key={cert.id}
-                className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/55 transition-colors hover:border-slate-700"
+        {/* Certificate Deck Header + Mode Switcher */}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="font-mono text-[10px] tracking-widest text-pink-300 uppercase">
+              Protein-Bars Inspired Fanned Deck // {CERTIFICATES.length} Credentials
+            </span>
+            <h3 className="font-['Space_Grotesk'] text-xl font-bold text-white">
+              Verified Certificates Showcase
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {viewMode === 'deck' && (
+              <button
+                type="button"
+                onClick={() => setAutoSlide((s) => !s)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400 hover:text-cyan-200"
               >
-                <div className="flex flex-col gap-4 p-5 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenMedia({
-                        type: 'image',
-                        src: cert.imageSrc,
-                        title: cert.title,
-                        desc: `${cert.issuer} • ${cert.date}`,
-                      })
-                    }
-                    className="group relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-950 sm:w-40"
-                    aria-label={`Inspect ${cert.title}`}
+                {autoSlide ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {autoSlide ? 'Auto' : 'Paused'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setViewMode((v) => (v === 'deck' ? 'grid' : 'deck'))}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+            >
+              {viewMode === 'deck' ? (
+                <>
+                  <LayoutGrid className="h-3.5 w-3.5" /> Grid View
+                </>
+              ) : (
+                <>
+                  <GalleryHorizontalEnd className="h-3.5 w-3.5" /> Sliding Deck
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* MODE 1: Protein-Bars Fanned Sliding Certificate Deck */}
+        {viewMode === 'deck' ? (
+          <div className="mt-5">
+            <div className="relative flex h-[430px] w-full items-center justify-center overflow-hidden sm:h-[360px]">
+              {CERTIFICATES.map((cert, idx) => {
+                const offset = getOffset(idx);
+                const abs = Math.abs(offset);
+                const isCenter = offset === 0;
+                const theme = CARD_THEMES[idx % CARD_THEMES.length];
+
+                // Hide cards beyond +/-2 to keep stage sleek
+                if (abs > 2) return null;
+
+                const translateX = offset * 240;
+                const rotateDeg = offset * 6;
+                const scale = isCenter ? 1 : abs === 1 ? 0.87 : 0.75;
+                const opacity = isCenter ? 1 : abs === 1 ? 0.78 : 0.42;
+                const zIndex = 30 - abs * 10;
+
+                return (
+                  <motion.div
+                    key={cert.id}
+                    drag={isCenter && !reduced ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.22}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -55) nextCert();
+                      else if (info.offset.x > 55) prevCert();
+                    }}
+                    onClick={() => {
+                      if (!isCenter) {
+                        setAutoSlide(false);
+                        setActiveIdx(idx);
+                      }
+                    }}
+                    animate={{
+                      x: translateX,
+                      rotate: rotateDeg,
+                      scale,
+                      opacity,
+                    }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                    style={{ zIndex }}
+                    className={`absolute w-[320px] cursor-pointer overflow-hidden rounded-3xl border bg-gradient-to-br p-5 backdrop-blur-xl sm:w-[460px] ${
+                      theme.border
+                    } ${theme.grad} ${isCenter ? theme.glow : ''}`}
                   >
-                    <img
-                      src={cert.imageSrc}
-                      alt={cert.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span className="absolute right-2 bottom-2 rounded-md bg-slate-950/85 p-1 text-slate-200">
-                      <Maximize2 className="h-3 w-3" />
-                    </span>
-                  </button>
-
-                  <div className="flex flex-1 flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-md border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-cyan-300">
-                          {cert.badge}
-                        </span>
-                        <span className="font-mono text-[11px] text-slate-400">{cert.date}</span>
-                      </div>
-                      <h3 className="mt-2 font-['Space_Grotesk'] text-base font-bold text-white">
-                        {cert.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-slate-400">
-                        {cert.issuer}
-                        {cert.credentialId ? ` • ID: ${cert.credentialId}` : ''}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-col gap-4 sm:flex-row">
                       <button
                         type="button"
-                        onClick={() => setExpandedCertId(isExpanded ? '' : cert.id)}
-                        aria-expanded={isExpanded}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-cyan-300"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenMedia({
+                            type: 'image',
+                            src: cert.imageSrc,
+                            title: cert.title,
+                            desc: `${cert.issuer} • ${cert.date}`,
+                          });
+                        }}
+                        className="group relative h-32 w-full shrink-0 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 sm:h-40 sm:w-44"
+                        aria-label={`Inspect ${cert.title}`}
                       >
-                        Details
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
+                        <img
+                          src={cert.imageSrc}
+                          alt={cert.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
+                        <span className="absolute right-2 bottom-2 rounded-md bg-slate-950/90 p-1 text-slate-200">
+                          <Maximize2 className="h-3 w-3" />
+                        </span>
                       </button>
 
-                      <div className="flex items-center gap-2">
-                        {cert.pdfSrc && (
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span
+                              className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${theme.pill}`}
+                            >
+                              {cert.badge}
+                            </span>
+                            <span className="font-mono text-[10px] text-slate-400">
+                              {cert.date}
+                            </span>
+                          </div>
+                          <h4 className="mt-2 font-['Space_Grotesk'] text-base font-bold text-white">
+                            {cert.title}
+                          </h4>
+                          <p className="mt-0.5 text-xs text-slate-400">
+                            {cert.issuer}
+                            {cert.credentialId ? ` • ID: ${cert.credentialId}` : ''}
+                          </p>
+                          <ul className="mt-2.5 space-y-1 text-[11px] leading-relaxed text-slate-300">
+                            {cert.bullets.map((b, i) => (
+                              <li key={i} className="line-clamp-2">
+                                • {b}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-2.5">
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={(e) => {
+                              e.stopPropagation();
                               onOpenMedia({
-                                type: 'pdf',
-                                src: cert.pdfSrc!,
+                                type: 'image',
+                                src: cert.imageSrc,
                                 title: cert.title,
                                 desc: `${cert.issuer} • ${cert.date}`,
-                              })
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-cyan-300 hover:border-cyan-400"
+                              });
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-white hover:bg-white/20"
                           >
-                            <FileText className="h-3 w-3" /> PDF
+                            <Maximize2 className="h-3 w-3" /> Preview
                           </button>
-                        )}
-                        {cert.verifyUrl && (
-                          <a
-                            href={cert.verifyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-cyan-400 hover:text-white"
-                          >
-                            Verify <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
+                          {cert.pdfSrc && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenMedia({
+                                  type: 'pdf',
+                                  src: cert.pdfSrc!,
+                                  title: cert.title,
+                                  desc: `${cert.issuer} • ${cert.date}`,
+                                });
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] text-cyan-300 hover:border-cyan-400"
+                            >
+                              <FileText className="h-3 w-3" /> PDF
+                            </button>
+                          )}
+                          {cert.verifyUrl && (
+                            <a
+                              href={cert.verifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] text-slate-300 hover:border-cyan-400 hover:text-white"
+                            >
+                              Verify <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Deck Controls + Pagination Dots */}
+            <div className="mt-2 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={prevCert}
+                aria-label="Previous certificate"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-cyan-400 hover:text-cyan-300"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {CERTIFICATES.map((c, idx) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={`Show ${c.title}`}
+                    onClick={() => {
+                      setAutoSlide(false);
+                      setActiveIdx(idx);
+                    }}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === activeIdx ? 'w-7 bg-cyan-400' : 'w-2 bg-slate-700 hover:bg-slate-500'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={nextCert}
+                aria-label="Next certificate"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-cyan-400 hover:text-cyan-300"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* MODE 2: Complete Expandable Certificates Grid */
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {CERTIFICATES.map((cert) => {
+              const isExpanded = expandedCertId === cert.id;
+              return (
+                <div
+                  key={cert.id}
+                  className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/55 transition-colors hover:border-slate-700"
+                >
+                  <div className="flex flex-col gap-4 p-5 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenMedia({
+                          type: 'image',
+                          src: cert.imageSrc,
+                          title: cert.title,
+                          desc: `${cert.issuer} • ${cert.date}`,
+                        })
+                      }
+                      className="group relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-950 sm:w-40"
+                      aria-label={`Inspect ${cert.title}`}
+                    >
+                      <img
+                        src={cert.imageSrc}
+                        alt={cert.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute right-2 bottom-2 rounded-md bg-slate-950/85 p-1 text-slate-200">
+                        <Maximize2 className="h-3 w-3" />
+                      </span>
+                    </button>
+
+                    <div className="flex flex-1 flex-col justify-between">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-md border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-cyan-300">
+                            {cert.badge}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-400">{cert.date}</span>
+                        </div>
+                        <h4 className="mt-2 font-['Space_Grotesk'] text-base font-bold text-white">
+                          {cert.title}
+                        </h4>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          {cert.issuer}
+                          {cert.credentialId ? ` • ID: ${cert.credentialId}` : ''}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCertId(isExpanded ? '' : cert.id)}
+                          aria-expanded={isExpanded}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-300 hover:text-cyan-300"
+                        >
+                          Details
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 transition-transform ${
+                              isExpanded ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        <div className="flex items-center gap-2">
+                          {cert.pdfSrc && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenMedia({
+                                  type: 'pdf',
+                                  src: cert.pdfSrc!,
+                                  title: cert.title,
+                                  desc: `${cert.issuer} • ${cert.date}`,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-cyan-300 hover:border-cyan-400"
+                            >
+                              <FileText className="h-3 w-3" /> PDF
+                            </button>
+                          )}
+                          {cert.verifyUrl && (
+                            <a
+                              href={cert.verifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-cyan-400 hover:text-white"
+                            >
+                              Verify <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {isExpanded && (
-                  <div className="border-t border-slate-800/80 bg-slate-950/60 px-5 py-3.5">
-                    <ul className="space-y-1 text-xs leading-relaxed text-slate-300">
-                      {cert.bullets.map((b, i) => (
-                        <li key={i}>• {b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  {isExpanded && (
+                    <div className="border-t border-slate-800/80 bg-slate-950/60 px-5 py-3.5">
+                      <ul className="space-y-1 text-xs leading-relaxed text-slate-300">
+                        {cert.bullets.map((b, i) => (
+                          <li key={i}>• {b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

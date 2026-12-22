@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Compass, Cpu, GraduationCap, Layers, ShieldCheck, ArrowUpRight, Activity } from 'lucide-react';
+import { Compass, Cpu, Layers, ShieldCheck, ArrowUpRight, Activity } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
+import { EngineerPassCard } from '../ui/EngineerPassCard';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 const CUBE_FACES = [
@@ -205,35 +206,8 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
             {/* SVG Path CPU Circuit Animation */}
             <CpuCircuitTelemetry />
 
-            {/* SPIT Education Strip */}
-            <div className="rounded-2xl border border-slate-800/90 bg-slate-950/80 p-4">
-              <div className="flex items-start gap-3">
-                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-white">
-                      {PROFILE.educationSummary.degree}
-                    </p>
-                    <span className="rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
-                      8.09 CGPA
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {PROFILE.educationSummary.institution} • {PROFILE.educationSummary.period}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {PROFILE.educationSummary.coursework.slice(0, 6).map((course) => (
-                      <span
-                        key={course}
-                        className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300"
-                      >
-                        {course}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Arca-inspired 3D Bending & Flippable Digital Engineer Pass */}
+            <EngineerPassCard />
           </div>
 
           {/* RIGHT: Narrative + 3D Tilt Pillars + Currently Exploring */}

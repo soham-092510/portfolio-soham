@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -102,6 +103,7 @@ export default function App() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen overflow-x-clip bg-[#050814] text-slate-100">
       <a
         href="#main-content"
@@ -142,5 +144,6 @@ export default function App() {
 
       <MediaModal media={activeMedia} onClose={() => setActiveMedia(null)} />
     </div>
+    </MotionConfig>
   );
 }
