@@ -44,7 +44,7 @@ export function ProjectsSection({
   return (
     <section
       id="projects"
-      className="relative z-[3] overflow-x-clip bg-[#F8FAFC] py-14 text-slate-900 sm:py-16"
+      className="relative overflow-x-clip bg-[#F8FAFC] py-14 text-slate-900 sm:py-16"
     >
       <div aria-hidden="true" className="bg-editorial-grid pointer-events-none absolute inset-0 opacity-70" />
 

@@ -22,11 +22,11 @@ interface Spark {
 }
 
 const RAIN_COLORS = [
-  '34, 211, 238',   // electric cyan
-  '255, 62, 165',   // neon magenta-pink
-  '168, 85, 247',   // neon violet
-  '226, 232, 240',  // cool ice white
-  '56, 189, 248',   // sky cyan
+  '6, 182, 212',    // vibrant cyan (visible on dark & white)
+  '236, 72, 153',   // hot neon magenta-pink
+  '139, 92, 246',   // vivid violet
+  '59, 130, 246',   // electric blue
+  '16, 185, 129',   // neon emerald
 ];
 
 export function NeonRainCanvas() {
@@ -62,10 +62,10 @@ export function NeonRainCanvas() {
     const drops: RainDrop[] = Array.from({ length: dropCount }, (_, i) => ({
       x: Math.random() * (width + 200) - 100,
       y: Math.random() * height,
-      len: 14 + Math.random() * 28,
+      len: 15 + Math.random() * 28,
       speed: 4.5 + Math.random() * 6.5,
-      alpha: 0.16 + Math.random() * 0.48,
-      width: i % 5 === 0 ? 1.6 : 1.05,
+      alpha: 0.22 + Math.random() * 0.44,
+      width: i % 4 === 0 ? 1.75 : 1.15,
       color: RAIN_COLORS[i % RAIN_COLORS.length],
     }));
 
