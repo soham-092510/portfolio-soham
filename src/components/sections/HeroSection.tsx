@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, FileText, Sparkles, Code2, X, Radio, Cpu, Shield } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
-import { SplitText } from '../motion/SplitText';
 import { MagneticButton } from '../motion/MagneticButton';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
 import { HERO_HOTSPOTS, type HeroHotspot } from '../../data/hotspots';
 
@@ -22,6 +22,13 @@ const SEQUENCE_CONFIG = {
   ext: '.jpg',
 };
 
+const TELEMETRY_LOG_LINES = [
+  '01:14 dhash_gate   64-bit Hamming < 8 dropped 85% duplicate slides',
+  '02:48 milp_solver  Google OR-Tools dispatch 101.4% peak-shave eff.',
+  '04:09 kepler_ebpf  Intel RAPL energy attribution 96.2% (0.695 J/tx)',
+  '05:32 road_shield  YOLO11 + ByteTrack + RollingBuffer <50ms @ 30 FPS',
+  '06:50 bit_shield   8 AML motifs + 9-D Isolation Forest <350ms',
+];
 const SCROLL_PHASES = [
   {
     id: 0,
@@ -279,24 +286,28 @@ export function HeroSection({
                 transition={{ duration: 0.32 }}
               >
                 {activePhase.id === 0 ? (
-                  <h1 className="mt-4 text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
-                    <SplitText text={activePhase.title} delay={0.04} immediate />
-                    <br />
-                    <SplitText
-                      text={activePhase.accent}
-                      delay={0.18}
-                      immediate
-                      wordClassName="bg-gradient-to-r from-cyan-300 via-blue-400 to-orange-400 bg-clip-text text-transparent"
-                    />
-                  </h1>
+                  <SparklingNeonWrap intense className="mt-4 block">
+                    <h1 className="text-4xl leading-[0.98] font-bold tracking-tight sm:text-5xl lg:text-[3.35rem]">
+                      <span className="neon-stroke-pink block tracking-wide uppercase">
+                        INNOVAT<span className="neon-flicker">I</span>NG
+                      </span>
+                      <span className="neon-stroke-cyan mt-1 block tracking-wide uppercase">
+                        WITH AI.
+                      </span>
+                      <span className="neon-text-shimmer mt-2 block bg-gradient-to-r from-pink-400 via-cyan-300 to-violet-400 bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl lg:text-[2.1rem]">
+                        Engineering Deep Systems.
+                      </span>
+                    </h1>
+                  </SparklingNeonWrap>
                 ) : (
-                  <p className="mt-4 font-['Space_Grotesk'] text-3xl leading-[1.06] font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                    {activePhase.title}
-                    <br />
-                    <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-orange-400 bg-clip-text text-transparent">
-                      {activePhase.accent}
-                    </span>
-                  </p>
+                  <SparklingNeonWrap className="mt-4 block">
+                    <p className="font-['Space_Grotesk'] text-3xl leading-[1.04] font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                      <span className="neon-stroke-cyan block uppercase">{activePhase.title}</span>
+                      <span className="neon-text-shimmer mt-1 block bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-300 bg-clip-text text-transparent">
+                        {activePhase.accent}
+                      </span>
+                    </p>
+                  </SparklingNeonWrap>
                 )}
 
                 <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -304,6 +315,15 @@ export function HeroSection({
                 </p>
               </motion.div>
             </AnimatePresence>
+
+            {/* NightShift-style Live Telemetry Ticker */}
+            <div className="mt-3 flex items-center gap-2 rounded-xl border border-pink-500/25 bg-slate-950/85 px-3 py-1.5 font-mono text-[11px] text-slate-300 shadow-[0_0_24px_-8px_rgba(255,62,165,0.35)]">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              <span className="shrink-0 text-pink-400">RUNS/LIVE.LOG</span>
+              <span className="truncate text-cyan-200">
+                {TELEMETRY_LOG_LINES[roleIdx % TELEMETRY_LOG_LINES.length]}
+              </span>
+            </div>
 
             {/* Rotating Engineering Discipline */}
             <div className="mt-4 flex items-center gap-2 font-mono text-xs text-cyan-300">

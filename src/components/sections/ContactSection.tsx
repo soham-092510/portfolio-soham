@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
-import { SplitText } from '../motion/SplitText';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 type FormStatus =
@@ -189,13 +189,18 @@ export function ContactSection() {
       <ConnectedNodesBackdrop />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+        <div className="max-w-3xl">
+          <span className="font-mono text-xs tracking-widest text-pink-400 uppercase">
             06 // Let&apos;s Connect
           </span>
-          <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-            <SplitText text="Have an interesting problem? Let's build something intelligent." />
-          </h2>
+          <SparklingNeonWrap intense className="mt-2 block">
+            <h2 className="text-3xl leading-[1.04] font-bold sm:text-4xl lg:text-5xl">
+              <span className="neon-stroke-pink block uppercase">HAVE AN INTERESTING PROBLEM?</span>
+              <span className="neon-stroke-cyan mt-1 block uppercase">
+                LET&apos;S BUILD INTELLIGENCE.
+              </span>
+            </h2>
+          </SparklingNeonWrap>
           <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
             Open to AI/ML engineering internships, systems engineering collaborations, hackathon teams, and research projects.
           </p>

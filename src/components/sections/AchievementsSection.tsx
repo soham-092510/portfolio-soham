@@ -8,6 +8,7 @@ import {
 } from '../../data/achievements';
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import type { MediaModalPayload } from '../ui/MediaModal';
 
 export function AchievementsSection({
@@ -24,12 +25,18 @@ export function AchievementsSection({
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+            <span className="font-mono text-xs tracking-widest text-amber-400 uppercase">
               05 // Verified Credentials &amp; Recognition
             </span>
-            <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
-              <SplitText text="Achievements & verified certificates." />
-            </h2>
+            <SparklingNeonWrap className="mt-1.5 block">
+              <h2 className="text-3xl font-bold sm:text-4xl">
+                <span className="neon-stroke-amber mr-2 uppercase">ACHIEVEMENTS</span>
+                <SplitText
+                  text="& verified certificates."
+                  wordClassName="neon-text-shimmer bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent"
+                />
+              </h2>
+            </SparklingNeonWrap>
           </div>
           <p className="max-w-md text-xs text-slate-400 sm:text-sm">
             Real competition rankings, internship records, and issuer-verified technical certificates. Click any thumbnail or button to inspect full evidence.

@@ -4,6 +4,7 @@ import { Keyboard, ArrowUpRight, Terminal, CheckCircle2 } from 'lucide-react';
 import { SKILL_KEYCAPS, CORE_CS_TOPICS, type SkillKeycap } from '../../data/skills';
 import { PROJECTS, type ProjectItem } from '../../data/projects';
 import { SplitText } from '../motion/SplitText';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 
 const ACCENT_STYLES = {
   cyan: 'border-cyan-400/45 text-cyan-300 bg-cyan-500/10',
@@ -31,12 +32,18 @@ export function SkillsSection({
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+            <span className="font-mono text-xs tracking-widest text-emerald-400 uppercase">
               03 // Interactive Skill Matrix
             </span>
-            <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
-              <SplitText text="Tactile engineering stack." />
-            </h2>
+            <SparklingNeonWrap className="mt-1.5 block">
+              <h2 className="text-3xl font-bold sm:text-4xl">
+                <span className="neon-stroke-emerald mr-2 uppercase">TACTILE</span>
+                <SplitText
+                  text="engineering stack."
+                  wordClassName="neon-text-shimmer bg-gradient-to-r from-emerald-300 via-cyan-300 to-violet-400 bg-clip-text text-transparent"
+                />
+              </h2>
+            </SparklingNeonWrap>
           </div>
           <p className="max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
             Press any mechanical keycap to inspect verified project usage and architecture context — zero arbitrary percentage bars.

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
 import { TIMELINE_ENTRIES, type TimelineKind } from '../../data/experience';
 import { SplitText } from '../motion/SplitText';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -50,15 +51,20 @@ export function TimelineSection({
 
   return (
     <section id="experience" className="relative overflow-x-clip bg-[#090E1D] py-14 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+            <span className="font-mono text-xs tracking-widest text-violet-400 uppercase">
               04 // Verified Timeline
             </span>
-            <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
-              <SplitText text="Education, internship & competitions." />
-            </h2>
+            <SparklingNeonWrap className="mt-1.5 block">
+              <h2 className="text-3xl font-bold sm:text-4xl">
+                <SplitText
+                  text="Education, internship & competitions."
+                  wordClassName="neon-text-shimmer bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent"
+                />
+              </h2>
+            </SparklingNeonWrap>
           </div>
           <p className="max-w-sm text-xs text-slate-400 sm:text-sm">
             Every milestone clearly distinguishes academic coursework, internship delivery, hackathon rankings, and training programs.

@@ -4,6 +4,7 @@ import { ArrowUpRight, ExternalLink, Layers, Filter, X } from 'lucide-react';
 import { GitHubIcon } from '../ui/BrandIcons';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../../data/projects';
 import { SplitText } from '../motion/SplitText';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { ArchitectureDiagram } from '../case-studies/ArchitectureDiagram';
 
 const CATEGORIES: { id: 'all' | ProjectCategory; label: string }[] = [
@@ -43,7 +44,7 @@ export function ProjectsSection({
   return (
     <section
       id="projects"
-      className="relative overflow-x-clip bg-[#F8FAFC] py-14 text-slate-900 sm:py-16"
+      className="relative z-[3] overflow-x-clip bg-[#F8FAFC] py-14 text-slate-900 sm:py-16"
     >
       <div aria-hidden="true" className="bg-editorial-grid pointer-events-none absolute inset-0 opacity-70" />
 
@@ -51,12 +52,17 @@ export function ProjectsSection({
         {/* Editorial Section Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-mono text-xs font-semibold tracking-widest text-cyan-700 uppercase">
+            <span className="inline-block rounded-full bg-slate-950 px-3 py-1 font-mono text-[11px] font-semibold tracking-widest text-cyan-300 uppercase">
               02 // Flagship Systems &amp; Case Studies
             </span>
-            <h2 className="mt-2 text-3xl font-bold text-slate-950 sm:text-4xl lg:text-5xl">
-              <SplitText text="Built systems, verified architectures." />
-            </h2>
+            <SparklingNeonWrap className="mt-2 block">
+              <h2 className="text-3xl font-bold sm:text-4xl lg:text-5xl">
+                <SplitText
+                  text="Built systems, verified architectures."
+                  wordClassName="neon-text-shimmer bg-gradient-to-r from-indigo-700 via-cyan-600 to-fuchsia-600 bg-clip-text text-transparent"
+                />
+              </h2>
+            </SparklingNeonWrap>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-slate-600">
             Select any flagship system below to inspect its interactive data-flow diagram, or open the full engineering case study.

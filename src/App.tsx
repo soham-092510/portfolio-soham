@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, type ProjectItem } from './data/projects';
 import { ScrollProgress } from './components/motion/ScrollProgress';
 import { JarvisCursorHUD } from './components/motion/JarvisCursorHUD';
+import { NeonRainCanvas } from './components/motion/NeonRainCanvas';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HeroSection } from './components/sections/HeroSection';
@@ -110,6 +111,7 @@ export default function App() {
       </a>
 
       <ScrollProgress />
+      <NeonRainCanvas />
       <JarvisCursorHUD />
       <Navbar onScrollTo={scrollToSection} />
 

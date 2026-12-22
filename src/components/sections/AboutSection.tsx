@@ -4,6 +4,7 @@ import { Compass, Cpu, GraduationCap, Layers, ShieldCheck, ArrowUpRight, Activit
 import { PROFILE } from '../../data/profile';
 import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
+import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 const CUBE_FACES = [
@@ -115,15 +116,20 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
 
   return (
     <section id="about" className="relative overflow-x-clip bg-[#090E1D] py-14 sm:py-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-mono text-xs tracking-widest text-cyan-400 uppercase">
+            <span className="font-mono text-xs tracking-widest text-pink-400 uppercase">
               01 // Command Telemetry &amp; Philosophy
             </span>
-            <h2 className="mt-1.5 text-3xl font-bold text-white sm:text-4xl">
-              <SplitText text="First-principles AI & systems engineering." />
-            </h2>
+            <SparklingNeonWrap className="mt-1.5 block">
+              <h2 className="text-3xl font-bold sm:text-4xl">
+                <SplitText
+                  text="First-principles AI & systems engineering."
+                  wordClassName="neon-text-shimmer bg-gradient-to-r from-cyan-300 via-pink-400 to-violet-400 bg-clip-text text-transparent"
+                />
+              </h2>
+            </SparklingNeonWrap>
           </div>
           <button
             type="button"
