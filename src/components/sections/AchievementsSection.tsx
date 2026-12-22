@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Award,
   ExternalLink,
@@ -22,8 +22,9 @@ import { SplitText } from '../motion/SplitText';
 import { SpotlightCard } from '../motion/SpotlightCard';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
+import { AnimatedCounter } from '../motion/AnimatedCounter';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
-import { useReducedMotion } from '../../hooks/useMediaPreferences';
+import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
 import type { MediaModalPayload } from '../ui/MediaModal';
 
 const CARD_THEMES = [
@@ -46,6 +47,7 @@ export function AchievementsSection({
   const [activeIdx, setActiveIdx] = useState<number>(0);
   const [autoSlide, setAutoSlide] = useState<boolean>(true);
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile(640);
 
   useEffect(() => {
     if (viewMode !== 'deck' || !autoSlide || reduced) return;
@@ -119,9 +121,15 @@ export function AchievementsSection({
             >
               <SpotlightCard className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
                 <span className="font-['Space_Grotesk'] text-3xl font-bold text-cyan-300 sm:text-4xl">
-                  {stat.prefix ?? ''}
-                  {stat.value}
-                  {stat.suffix ?? ''}
+                  {stat.id === 'cgpa' ? (
+                    <AnimatedCounter value={8.09} decimals={2} />
+                  ) : (
+                    <AnimatedCounter
+                      value={stat.value}
+                      prefix={stat.prefix ?? ''}
+                      suffix={stat.suffix ?? ''}
+                    />
+                  )}
                 </span>
                 <p className="mt-1.5 text-sm font-semibold text-white">{stat.label}</p>
                 <p className="mt-0.5 text-xs text-slate-400">{stat.detail}</p>
@@ -209,7 +217,7 @@ export function AchievementsSection({
         <div className="mt-7 rounded-2xl border border-amber-400/20 bg-slate-950/75 px-4 py-3 backdrop-blur-md">
           <ProximityScaleMatrix
             rows={2}
-            cols={18}
+            cols={isMobile ? 10 : 18}
             shape="diamond"
             palette="amber-violet"
             radius={120}
@@ -272,7 +280,7 @@ export function AchievementsSection({
                 // Hide cards beyond +/-2 to keep stage sleek
                 if (abs > 2) return null;
 
-                const translateX = offset * 240;
+                const translateX = offset * (isMobile ? 165 : 240);
                 const rotateDeg = offset * 6;
                 const scale = isCenter ? 1 : abs === 1 ? 0.87 : 0.75;
                 const opacity = isCenter ? 1 : abs === 1 ? 0.78 : 0.42;
@@ -302,7 +310,7 @@ export function AchievementsSection({
                     }}
                     transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                     style={{ zIndex }}
-                    className={`absolute w-[320px] cursor-pointer overflow-hidden rounded-3xl border bg-gradient-to-br p-5 backdrop-blur-xl sm:w-[460px] ${
+                    className={`absolute w-[min(86vw,340px)] cursor-pointer overflow-hidden rounded-3xl border bg-gradient-to-br p-4 backdrop-blur-xl sm:w-[460px] sm:p-5 ${
                       theme.border
                     } ${theme.grad} ${isCenter ? theme.glow : ''}`}
                   >
@@ -556,15 +564,25 @@ export function AchievementsSection({
                     </div>
                   </div>
 
-                  {isExpanded && (
-                    <div className="border-t border-slate-800/80 bg-slate-950/60 px-5 py-3.5">
-                      <ul className="space-y-1 text-xs leading-relaxed text-slate-300">
-                        {cert.bullets.map((b, i) => (
-                          <li key={i}>• {b}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={reduced ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={reduced ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-slate-800/80 bg-slate-950/60 px-5 py-3.5">
+                          <ul className="space-y-1 text-xs leading-relaxed text-slate-300">
+                            {cert.bullets.map((b, i) => (
+                              <li key={i}>• {b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

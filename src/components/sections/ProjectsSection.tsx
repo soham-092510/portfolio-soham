@@ -9,6 +9,7 @@ import { SpotlightCard } from '../motion/SpotlightCard';
 import { AnchorWaveCanvas } from '../motion/AnchorWaveCanvas';
 import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { ArchitectureDiagram } from '../case-studies/ArchitectureDiagram';
+import { useIsMobile } from '../../hooks/useMediaPreferences';
 
 const CATEGORIES: { id: 'all' | ProjectCategory; label: string }[] = [
   { id: 'all', label: 'All Engineering Work' },
@@ -28,6 +29,7 @@ export function ProjectsSection({
 }) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | ProjectCategory>('all');
   const [activeFeaturedId, setActiveFeaturedId] = useState<string>(PROJECTS[0].id);
+  const isMobile = useIsMobile(640);
 
   const featuredProjects = useMemo(() => PROJECTS.filter((p) => p.featured), []);
 
@@ -218,7 +220,7 @@ export function ProjectsSection({
         <div className="mt-7 rounded-2xl border border-slate-800/80 bg-slate-950/75 px-4 py-3 backdrop-blur-md">
           <ProximityScaleMatrix
             rows={2}
-            cols={20}
+            cols={isMobile ? 10 : 20}
             shape="dot"
             palette="violet-blue"
             radius={130}

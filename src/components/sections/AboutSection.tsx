@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Compass, Cpu, Layers, ShieldCheck, ArrowUpRight, Activity } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { SplitText } from '../motion/SplitText';
@@ -148,7 +148,7 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
           {/* LEFT: AR Holo-Cube + CPU Circuit + SPIT Academic Card */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4">
               {/* CSS 3D Rotating Holo-Cube */}
               <div className="flex flex-col items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/90 p-4">
                 <span className="self-start font-mono text-[10px] text-cyan-300 uppercase">
@@ -306,10 +306,19 @@ export function AboutSection({ onScrollTo }: { onScrollTo: (id: string) => void 
                   );
                 })}
               </ProximityGridContainer>
-              <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3.5">
-                <p className="text-sm font-semibold text-white">{activeExplore.subtitle}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">{activeExplore.focus}</p>
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeExplore.id}
+                  initial={reduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22 }}
+                  className="mt-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3.5"
+                >
+                  <p className="text-sm font-semibold text-white">{activeExplore.subtitle}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{activeExplore.focus}</p>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>

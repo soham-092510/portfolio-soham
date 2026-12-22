@@ -29,6 +29,13 @@
   body {
     overflow-x: hidden;
     background-color: var(--bg-void);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, h4 {

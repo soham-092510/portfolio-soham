@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, FileText, Sparkles, Code2, X, Radio, Cpu, Shield } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { MagneticButton } from '../motion/MagneticButton';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
-import { useReducedMotion } from '../../hooks/useMediaPreferences';
+import { AnimatedCounter } from '../motion/AnimatedCounter';
+import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
 import { HERO_HOTSPOTS, type HeroHotspot } from '../../data/hotspots';
 
 const TELEMETRY_LOG_LINES = [
@@ -58,6 +59,13 @@ export function HeroSection({
   const [imgError, setImgError] = useState(false);
 
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile(640);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const orbTopY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const orbBottomY = useTransform(scrollYProgress, [0, 1], [0, 65]);
 
   useEffect(() => {
     if (reduced) return;
@@ -102,15 +110,17 @@ export function HeroSection({
       ref={sectionRef}
       className="relative bg-[#050814] lg:h-[165vh]"
     >
-      <div className="relative flex min-h-screen items-center overflow-x-clip pt-20 pb-10 lg:sticky lg:top-0 lg:h-screen">
-        {/* Background Telemetry Grid + Ambient Dual Glow */}
+      <div className="relative flex min-h-screen items-center overflow-x-clip pt-24 pb-10 lg:sticky lg:top-0 lg:h-screen lg:pt-20">
+        {/* Background Telemetry Grid + Parallax Ambient Dual Glow */}
         <div aria-hidden="true" className="bg-lab-grid pointer-events-none absolute inset-0 opacity-65" />
-        <div
+        <motion.div
           aria-hidden="true"
+          style={reduced || isMobile ? undefined : { y: orbTopY }}
           className="pointer-events-none absolute -top-24 -left-28 h-[460px] w-[460px] rounded-full bg-cyan-500/14 blur-[130px]"
         />
-        <div
+        <motion.div
           aria-hidden="true"
+          style={reduced || isMobile ? undefined : { y: orbBottomY }}
           className="pointer-events-none absolute right-0 bottom-0 h-[440px] w-[440px] rounded-full bg-pink-500/12 blur-[140px]"
         />
 
@@ -134,14 +144,14 @@ export function HeroSection({
               >
                 {activePhase.id === 0 ? (
                   <SparklingNeonWrap intense className="mt-4 block">
-                    <h1 className="text-4xl leading-[0.98] font-bold tracking-tight sm:text-5xl lg:text-[3.35rem]">
+                    <h1 className="text-[clamp(2rem,8.4vw,3.35rem)] leading-[0.98] font-bold tracking-tight">
                       <span className="neon-stroke-pink block tracking-wide uppercase">
                         INNOVAT<span className="neon-flicker">I</span>NG
                       </span>
                       <span className="neon-stroke-cyan mt-1 block tracking-wide uppercase">
                         WITH AI.
                       </span>
-                      <span className="neon-text-shimmer mt-2 block bg-gradient-to-r from-pink-400 via-cyan-300 to-violet-400 bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl lg:text-[2.1rem]">
+                      <span className="neon-text-shimmer mt-2 block bg-gradient-to-r from-pink-400 via-cyan-300 to-violet-400 bg-clip-text text-[clamp(1.35rem,5.2vw,2.1rem)] font-extrabold text-transparent">
                         Engineering Deep Systems.
                       </span>
                     </h1>
@@ -192,15 +202,15 @@ export function HeroSection({
               </div>
             </div>
 
-            {/* Verified Signal Chips */}
+            {/* Verified Signal Chips with Animated Counters */}
             <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-orange-400/35 bg-orange-500/10 px-2.5 py-1 text-orange-200">
                 <Radio className="h-3 w-3 text-orange-400" />
-                Rank #13 / 1,500+ • Hack Devengers 2.0 (Solo)
+                Rank #<AnimatedCounter value={13} /> / 1,500+ • Hack Devengers 2.0 (Solo)
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-slate-900/80 px-2.5 py-1 text-slate-200">
                 <Cpu className="h-3 w-3 text-cyan-400" />
-                SPIT CSE • 8.09 CGPA
+                SPIT CSE • <AnimatedCounter value={8.09} decimals={2} /> CGPA
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-slate-300">
                 <Shield className="h-3 w-3 text-emerald-400" />
@@ -208,11 +218,11 @@ export function HeroSection({
               </span>
             </div>
 
-            {/* Interactive GSAP Proximity Neural Grid */}
-            <div className="mt-4 hidden rounded-2xl border border-slate-800/80 bg-slate-950/75 px-3.5 py-2.5 sm:block">
+            {/* Interactive GSAP Proximity Neural Grid (adapts cleanly for mobile tap & desktop hover) */}
+            <div className="mt-4 rounded-2xl border border-slate-800/80 bg-slate-950/75 px-3 py-2.5 sm:px-3.5">
               <ProximityScaleMatrix
                 rows={2}
-                cols={16}
+                cols={isMobile ? 10 : 16}
                 shape="plus"
                 palette="cyan-pink"
                 radius={115}

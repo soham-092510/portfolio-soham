@@ -13,7 +13,7 @@ import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
-import { useReducedMotion } from '../../hooks/useMediaPreferences';
+import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
 
 type FormStatus =
   | { state: 'idle' }
@@ -106,6 +106,7 @@ export function ContactSection() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<FormStatus>({ state: 'idle' });
+  const isMobile = useIsMobile(640);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -212,14 +213,14 @@ export function ContactSection() {
           <div className="space-y-4 lg:col-span-5">
             <a
               href={`mailto:${PROFILE.email}`}
-              className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 transition-colors hover:border-cyan-400/50"
+              className="flex min-w-0 items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 transition-colors hover:border-cyan-400/50"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-300">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-300">
                 <Mail className="h-5 w-5" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <span className="block font-mono text-[10px] text-slate-400 uppercase">Email</span>
-                <span className="text-sm font-semibold text-white">{PROFILE.email}</span>
+                <span className="block break-all text-sm font-semibold text-white">{PROFILE.email}</span>
               </div>
             </a>
 
@@ -296,8 +297,8 @@ export function ContactSection() {
             {/* Interactive GSAP Proximity Signal Matrix */}
             <div className="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 backdrop-blur-md">
               <ProximityScaleMatrix
-                rows={4}
-                cols={14}
+                rows={isMobile ? 3 : 4}
+                cols={isMobile ? 10 : 14}
                 shape="dot"
                 palette="cyan-pink"
                 radius={115}

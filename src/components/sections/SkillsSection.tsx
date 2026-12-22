@@ -7,6 +7,7 @@ import { SplitText } from '../motion/SplitText';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
 import { ProximityGridContainer, ProximityScaleMatrix } from '../motion/ProximityScaleGrid';
 import { SectionWebGLBackdrop } from '../backgrounds/SectionWebGLBackdrop';
+import { useIsMobile } from '../../hooks/useMediaPreferences';
 
 const ACCENT_STYLES = {
   cyan: 'border-cyan-400/45 text-cyan-300 bg-cyan-500/10',
@@ -24,6 +25,7 @@ export function SkillsSection({
   onSelectProject: (project: ProjectItem) => void;
 }) {
   const [selectedSkill, setSelectedSkill] = useState<SkillKeycap>(SKILL_KEYCAPS[0]);
+  const isMobile = useIsMobile(640);
 
   const linkedProjects = PROJECTS.filter((p) => selectedSkill.projectIds.includes(p.id));
 
@@ -72,7 +74,7 @@ export function SkillsSection({
                 maxScale={1.11}
                 minScale={0.965}
                 liftY={-5}
-                className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4"
+                className="grid grid-cols-2 gap-2.5 min-[390px]:grid-cols-3 sm:grid-cols-4 sm:gap-4"
               >
                 {SKILL_KEYCAPS.map((key) => {
                   const isActive = key.id === selectedSkill.id;
@@ -231,7 +233,7 @@ export function SkillsSection({
               <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950/85 p-3.5">
                 <ProximityScaleMatrix
                   rows={2}
-                  cols={14}
+                  cols={isMobile ? 10 : 14}
                   shape="bar"
                   palette="emerald-cyan"
                   radius={115}

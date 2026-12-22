@@ -46,7 +46,7 @@ export function CaseStudyModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-2.5 backdrop-blur-md sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -266,13 +266,13 @@ export function CaseStudyModal({
               </div>
 
               {/* Next / Previous Case Study Footer */}
-              <div className="flex items-center justify-between border-t border-slate-200 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5">
                 <button
                   type="button"
                   onClick={() => onNavigate('prev')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-cyan-500 hover:text-cyan-700"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-cyan-500 hover:text-cyan-700 sm:gap-2 sm:px-4"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" /> Previous Project
+                  <ArrowLeft className="h-3.5 w-3.5" /> Previous
                 </button>
                 <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
                   Status: {project.status}
@@ -280,7 +280,7 @@ export function CaseStudyModal({
                 <button
                   type="button"
                   onClick={() => onNavigate('next')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-cyan-600"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-cyan-600 sm:gap-2 sm:px-4"
                 >
                   Next Project <ArrowRight className="h-3.5 w-3.5" />
                 </button>

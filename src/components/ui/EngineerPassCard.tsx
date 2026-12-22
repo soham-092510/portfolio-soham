@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { FileText, GraduationCap, RefreshCw, Sparkles, ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
+import { AnimatedCounter } from '../motion/AnimatedCounter';
 import { useReducedMotion } from '../../hooks/useMediaPreferences';
 
 export function EngineerPassCard() {
@@ -44,7 +45,7 @@ export function EngineerPassCard() {
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformStyle: 'preserve-3d' }}
-          className="relative min-h-[205px] w-full"
+          className="relative min-h-[245px] w-full min-[420px]:min-h-[215px]"
         >
           {/* FRONT FACE — Arca Dimensional Digital Engineer Pass */}
           <div
@@ -92,17 +93,26 @@ export function EngineerPassCard() {
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-2.5 py-2 sm:px-3">
                   <span className="block font-mono text-[9px] text-slate-400 uppercase">CGPA</span>
-                  <span className="font-mono text-sm font-bold text-cyan-300">8.09</span>
+                  <AnimatedCounter
+                    value={8.09}
+                    decimals={2}
+                    className="font-mono text-sm font-bold text-cyan-300"
+                  />
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-2.5 py-2 sm:px-3">
                   <span className="block font-mono text-[9px] text-slate-400 uppercase">SOLO RANK</span>
-                  <span className="font-mono text-sm font-bold text-pink-300">#13/1.5k</span>
+                  <span className="font-mono text-sm font-bold text-pink-300">
+                    #<AnimatedCounter value={13} />/1.5k
+                  </span>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-2.5 py-2 sm:px-3">
                   <span className="block font-mono text-[9px] text-slate-400 uppercase">CLASS</span>
-                  <span className="font-mono text-sm font-bold text-violet-300">2028</span>
+                  <AnimatedCounter
+                    value={2028}
+                    className="font-mono text-sm font-bold text-violet-300"
+                  />
                 </div>
               </div>
 
@@ -128,7 +138,7 @@ export function EngineerPassCard() {
               backfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
             }}
-            className="absolute inset-0 overflow-hidden rounded-2xl border border-pink-400/40 bg-gradient-to-br from-[#130c24] via-[#090e1d] to-[#081a2b] p-5 shadow-[0_20px_50px_-15px_rgba(255,62,165,0.28)]"
+            className="absolute inset-0 overflow-y-auto rounded-2xl border border-pink-400/40 bg-gradient-to-br from-[#130c24] via-[#090e1d] to-[#081a2b] p-4 shadow-[0_20px_50px_-15px_rgba(255,62,165,0.28)] sm:p-5"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] tracking-widest text-pink-300 uppercase">

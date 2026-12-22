@@ -10,6 +10,7 @@ import { NeonRainCanvas } from './components/motion/NeonRainCanvas';
 import { CinematicIntro } from './components/motion/CinematicIntro';
 import { CurtainReveal } from './components/motion/CurtainReveal';
 import { ScrollFlowTracks } from './components/motion/ScrollFlowTracks';
+import { SectionWaveBridge } from './components/motion/SectionWaveBridge';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HeroSection } from './components/sections/HeroSection';
@@ -147,9 +148,11 @@ export default function App() {
       >
         <HeroSection onScrollTo={scrollToSection} onOpenProject={openProjectById} />
         <ScrollFlowTracks onOpenProject={openProjectById} />
+        <SectionWaveBridge topColor="#040712" bottomColor="#090E1D" accentColor="#22d3ee" />
         <CurtainReveal>
           <AboutSection onScrollTo={scrollToSection} />
         </CurtainReveal>
+        <SectionWaveBridge topColor="#090E1D" bottomColor="#060A18" accentColor="#ec4899" flip />
         <CurtainReveal>
           <ProjectsSection
             onSelectProject={setActiveProject}
@@ -157,18 +160,22 @@ export default function App() {
             onClearSkillFilter={() => setSkillFilter(null)}
           />
         </CurtainReveal>
+        <SectionWaveBridge topColor="#060A18" bottomColor="#050814" accentColor="#34d399" />
         <CurtainReveal>
           <SkillsSection
             onFilterProjectsBySkill={handleFilterBySkill}
             onSelectProject={setActiveProject}
           />
         </CurtainReveal>
+        <SectionWaveBridge topColor="#050814" bottomColor="#090E1D" accentColor="#a855f7" flip />
         <CurtainReveal>
           <TimelineSection onOpenMedia={setActiveMedia} />
         </CurtainReveal>
+        <SectionWaveBridge topColor="#090E1D" bottomColor="#050814" accentColor="#fbbf24" />
         <CurtainReveal>
           <AchievementsSection onOpenMedia={setActiveMedia} />
         </CurtainReveal>
+        <SectionWaveBridge topColor="#050814" bottomColor="#090E1D" accentColor="#ec4899" flip />
         <CurtainReveal>
           <ContactSection />
         </CurtainReveal>

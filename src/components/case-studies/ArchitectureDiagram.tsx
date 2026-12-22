@@ -117,6 +117,12 @@ export function ArchitectureDiagram({
         </div>
       )}
 
+      {/* Mobile Pan Hint */}
+      <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] text-slate-500 sm:hidden">
+        <span>Tap any node to inspect</span>
+        <span>Swipe horizontally →</span>
+      </div>
+
       {/* Responsive SVG Node Graph */}
       <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50/80">
         <svg

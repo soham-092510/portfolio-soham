@@ -48,7 +48,7 @@ export function Navbar({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 px-4 pt-4 sm:px-6">
+    <header className="fixed top-0 left-0 right-0 z-40 px-3 pt-[max(0.85rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
       <nav
         aria-label="Primary navigation"
         className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-4 py-2.5 transition-all duration-300 ${
@@ -175,16 +175,29 @@ export function Navbar({
                 </li>
               ))}
             </ul>
-            <div className="mt-3 border-t border-slate-800 pt-3">
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-800 pt-3">
               <a
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950"
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950"
               >
                 <FileText className="h-4 w-4" />
                 View Resume PDF
               </a>
+              {onReplayIntro && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onReplayIntro();
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-pink-400/40 bg-pink-500/10 px-3.5 py-2.5 font-mono text-xs font-semibold text-pink-200 hover:bg-pink-500/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Replay
+                </button>
+              )}
             </div>
           </motion.div>
         )}

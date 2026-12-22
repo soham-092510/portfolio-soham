@@ -280,6 +280,7 @@ export function ProximityGridContainer({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       lastX = e.clientX;
       lastY = e.clientY;
       if (!rafId) {
