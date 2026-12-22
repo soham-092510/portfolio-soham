@@ -32,7 +32,7 @@ export const PROFILE = {
   email: 'soham092510@gmail.com',
   phone: '+91 8788156563',
   resumeUrl: '/Soham_Gaikwad_Resume.pdf',
-  profileImage: '/profile.jpg',
+  profileImage: '/me.jpeg',
   portfolioUrl: 'https://portfolio-soham-two.vercel.app/',
   coreDomains: ['Artificial Intelligence', 'Machine Learning', 'Software Development'],
   educationSummary: {

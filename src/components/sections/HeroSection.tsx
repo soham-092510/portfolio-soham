@@ -1,27 +1,12 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, FileText, Sparkles, Code2, X, Radio, Cpu, Shield } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { MagneticButton } from '../motion/MagneticButton';
 import { SparklingNeonWrap } from '../motion/NeonHeadline';
-import { DotPortraitCanvas } from '../3d/DotPortraitCanvas';
-import { useIsMobile, useReducedMotion } from '../../hooks/useMediaPreferences';
+import { useReducedMotion } from '../../hooks/useMediaPreferences';
 import { HERO_HOTSPOTS, type HeroHotspot } from '../../data/hotspots';
-
-const LazyHeroNeuralCore = lazy(() => import('../3d/HeroNeuralCore'));
-
-/**
- * Optional Scrollytelling Frame-Sequence Configuration (from 3D Scroll Skill Pack).
- * To activate pre-rendered frames later: drop frames into `public/sequence/frame_0001.jpg`...
- * and flip `enabled: true` with your frame count.
- */
-const SEQUENCE_CONFIG = {
-  enabled: false,
-  frameCount: 106,
-  prefix: '/sequence/frame_',
-  ext: '.jpg',
-};
 
 const TELEMETRY_LOG_LINES = [
   '01:14 dhash_gate   64-bit Hamming < 8 dropped 85% duplicate slides',
@@ -30,6 +15,7 @@ const TELEMETRY_LOG_LINES = [
   '05:32 road_shield  YOLO11 + ByteTrack + RollingBuffer <50ms @ 30 FPS',
   '06:50 bit_shield   8 AML motifs + 9-D Isolation Forest <350ms',
 ];
+
 const SCROLL_PHASES = [
   {
     id: 0,
@@ -54,62 +40,6 @@ const SCROLL_PHASES = [
   },
 ];
 
-class CanvasErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
-}
-
-function SvgOrbitalOverlay() {
-  return (
-    <svg
-      viewBox="0 0 400 400"
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    >
-      <circle
-        cx="200"
-        cy="200"
-        r="172"
-        fill="none"
-        stroke="#22d3ee"
-        strokeOpacity="0.28"
-        strokeWidth="1.2"
-        strokeDasharray="10 8"
-        className="ar-spin-slow origin-center"
-      />
-      <circle
-        cx="200"
-        cy="200"
-        r="152"
-        fill="none"
-        stroke="#ff6b2c"
-        strokeOpacity="0.34"
-        strokeWidth="1.5"
-        strokeDasharray="24 14 4 14"
-        className="ar-spin-reverse origin-center"
-      />
-      <circle
-        cx="200"
-        cy="200"
-        r="134"
-        fill="none"
-        stroke="#8b5cf6"
-        strokeOpacity="0.3"
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
-
 export function HeroSection({
   onScrollTo,
   onOpenProject,
@@ -118,37 +48,16 @@ export function HeroSection({
   onOpenProject: (projectId: string) => void;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const portraitWrapRef = useRef<HTMLDivElement>(null);
-  const seqCanvasRef = useRef<HTMLCanvasElement>(null);
-  const framesRef = useRef<HTMLImageElement[]>([]);
-  const scrollProgressRef = useRef(0);
   const tickingRef = useRef(false);
   const phaseRef = useRef(0);
 
   const [scrollPhase, setScrollPhase] = useState(0);
   const [roleIdx, setRoleIdx] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
   const [activeSpot, setActiveSpot] = useState<HeroHotspot | null>(HERO_HOTSPOTS[0]);
-  const [portraitMode, setPortraitMode] = useState<'dots' | 'photo'>('dots');
   const [imgError, setImgError] = useState(false);
-  const [cursorTilt, setCursorTilt] = useState({ rx: 0, ry: 0 });
 
-  const isMobile = useIsMobile(768);
   const reduced = useReducedMotion();
 
-  // Pause 3D render loop when hero leaves viewport
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.02 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  // Rotating specialization label
   useEffect(() => {
     if (reduced) return;
     const timer = setInterval(() => {
@@ -157,53 +66,8 @@ export function HeroSection({
     return () => clearInterval(timer);
   }, [reduced]);
 
-  // Optional sequence preloader if SEQUENCE_CONFIG.enabled is turned on
-  useEffect(() => {
-    if (!SEQUENCE_CONFIG.enabled) return;
-    const imgs: HTMLImageElement[] = [];
-    for (let i = 1; i <= SEQUENCE_CONFIG.frameCount; i++) {
-      const img = new Image();
-      img.src = `${SEQUENCE_CONFIG.prefix}${String(i).padStart(4, '0')}${SEQUENCE_CONFIG.ext}`;
-      imgs.push(img);
-    }
-    framesRef.current = imgs;
-  }, []);
-
-  // RAF-throttled Scrollytelling handler (direct DOM + threshold-only React state)
   useEffect(() => {
     if (reduced) return;
-
-    const drawSeqFrame = (progress: number) => {
-      const canvas = seqCanvasRef.current;
-      if (!SEQUENCE_CONFIG.enabled || !canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const idx = Math.min(
-        SEQUENCE_CONFIG.frameCount - 1,
-        Math.floor(progress * SEQUENCE_CONFIG.frameCount)
-      );
-      const img = framesRef.current[idx];
-      if (!img?.complete || !img.naturalWidth) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const cw = canvas.clientWidth * dpr;
-      const ch = canvas.clientHeight * dpr;
-      if (canvas.width !== cw || canvas.height !== ch) {
-        canvas.width = cw;
-        canvas.height = ch;
-      }
-      const imgRatio = img.naturalWidth / img.naturalHeight;
-      const canvasRatio = cw / ch;
-      let drawW = cw;
-      let drawH = ch;
-      if (canvasRatio > imgRatio) {
-        drawH = cw / imgRatio;
-      } else {
-        drawW = ch * imgRatio;
-      }
-      ctx.clearRect(0, 0, cw, ch);
-      ctx.drawImage(img, (cw - drawW) / 2, (ch - drawH) / 2, drawW, drawH);
-    };
 
     const handleScroll = () => {
       if (tickingRef.current) return;
@@ -214,16 +78,6 @@ export function HeroSection({
           const rect = sec.getBoundingClientRect();
           const scrollable = Math.max(1, sec.offsetHeight - window.innerHeight);
           const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-          scrollProgressRef.current = progress;
-
-          // Direct DOM transform on portrait core
-          if (portraitWrapRef.current && !isMobile) {
-            const scale = 1 + progress * 0.08;
-            portraitWrapRef.current.style.transform = `scale(${scale.toFixed(3)})`;
-          }
-
-          drawSeqFrame(progress);
-
           const nextPhase = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
           if (nextPhase !== phaseRef.current) {
             phaseRef.current = nextPhase;
@@ -237,15 +91,7 @@ export function HeroSection({
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMobile, reduced]);
-
-  const handleCorePointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || isMobile) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setCursorTilt({ rx: -ny * 7, ry: nx * 9 });
-  };
+  }, [reduced]);
 
   const activePhase = SCROLL_PHASES[scrollPhase] ?? SCROLL_PHASES[0];
 
@@ -256,21 +102,20 @@ export function HeroSection({
       className="relative bg-[#050814] lg:h-[165vh]"
     >
       <div className="relative flex min-h-screen items-center overflow-x-clip pt-20 pb-10 lg:sticky lg:top-0 lg:h-screen">
-        {/* Background Telemetry Grid + Dual-Tone Atmosphere */}
-        <div aria-hidden="true" className="bg-lab-grid pointer-events-none absolute inset-0 opacity-70" />
+        {/* Background Telemetry Grid + Ambient Dual Glow */}
+        <div aria-hidden="true" className="bg-lab-grid pointer-events-none absolute inset-0 opacity-65" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-28 h-[460px] w-[460px] rounded-full bg-cyan-500/14 blur-[130px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 h-[440px] w-[440px] rounded-full bg-orange-500/12 blur-[140px]"
+          className="pointer-events-none absolute right-0 bottom-0 h-[440px] w-[440px] rounded-full bg-pink-500/12 blur-[140px]"
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8">
-          {/* LEFT: Scrollytelling Editorial Copy + CTAs */}
-          <div className="min-w-0 lg:col-span-6">
-            {/* HUD Boot Strip */}
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          {/* LEFT: Scrollytelling Neon Headlines + CTAs */}
+          <div className="min-w-0 lg:col-span-7">
             <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-cyan-400/30 bg-slate-950/80 px-3.5 py-1.5 backdrop-blur-md">
               <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
               <span className="font-mono text-[10px] tracking-widest text-cyan-300 uppercase">
@@ -278,7 +123,6 @@ export function HeroSection({
               </span>
             </div>
 
-            {/* Primary H1 always grounded, smoothly transitions across scroll phases */}
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.id}
@@ -433,159 +277,71 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* RIGHT: Tony-Stark AR/VR Holographic Core AROUND Soham's Portrait */}
-          <div className="min-w-0 lg:col-span-6">
-            <div
-              onMouseMove={handleCorePointerMove}
-              onMouseLeave={() => setCursorTilt({ rx: 0, ry: 0 })}
-              className="relative flex flex-col overflow-hidden rounded-3xl border border-cyan-500/25 bg-gradient-to-b from-slate-900/70 via-[#070d1f]/90 to-[#050814] p-3.5 shadow-[0_0_90px_-20px_rgba(34,211,238,0.28)] backdrop-blur-md"
+          {/* RIGHT: Clean Original Portrait (me.jpeg, untouched, no 3D) + Interactive System Selector */}
+          <div className="min-w-0 lg:col-span-5">
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55 }}
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-cyan-500/30 bg-gradient-to-b from-slate-900/80 via-[#070d1f]/90 to-[#050814] p-4 shadow-[0_0_80px_-22px_rgba(34,211,238,0.28)] backdrop-blur-md"
             >
-              {/* AR Corner Brackets */}
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 border-t-2 border-l-2 border-cyan-400/70" />
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-4 w-4 border-t-2 border-r-2 border-orange-400/70" />
+              {/* Subtle Corner Brackets */}
+              <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-4 w-4 border-t-2 border-l-2 border-cyan-400/70" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 h-4 w-4 border-t-2 border-r-2 border-pink-400/70" />
 
-              {/* Top AR Target Lock Bar */}
-              <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pb-2">
+              {/* Top Bar */}
+              <div className="flex items-center justify-between gap-2 pb-3">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-cyan-300 uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_6px_#fb923c]" />
-                  AR-CORE // {PROFILE.shortName.toUpperCase()}
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {PROFILE.shortName.toUpperCase()} // SPIT.CSE
                 </span>
+                <span className="font-mono text-[10px] text-slate-400">{PROFILE.location}</span>
+              </div>
 
-                <div className="flex flex-wrap gap-1">
-                  {HERO_HOTSPOTS.map((spot) => {
-                    const active = activeSpot?.id === spot.id;
-                    return (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        onClick={() => setActiveSpot(spot)}
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-all ${
-                          active
-                            ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_12px_rgba(34,211,238,0.35)]'
-                            : 'border-slate-700/80 bg-slate-950/75 text-slate-300 hover:border-cyan-400/60 hover:text-white'
-                        }`}
-                      >
-                        <span
-                          className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: spot.color }}
-                        />
-                        {spot.label}
-                      </button>
-                    );
-                  })}
+              {/* Clean Original Portrait Image (as-is, no 3D, no overlays blocking photo) */}
+              <div className="mx-auto w-full max-w-[310px]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-cyan-400/40 bg-slate-950 shadow-[0_16px_44px_-12px_rgba(34,211,238,0.35)]">
+                  {!imgError ? (
+                    <img
+                      src={PROFILE.profileImage}
+                      alt={PROFILE.name}
+                      onError={() => setImgError(true)}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-slate-950 font-['Space_Grotesk'] text-5xl font-bold text-cyan-300">
+                      {PROFILE.monogram}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Integrated Centerpiece: Soham's Dual-Tone Portrait INSIDE the 3D Orbital Core */}
-              <div className="relative flex h-[300px] w-full items-center justify-center sm:h-[360px]">
-                {/* Optional sequence canvas layer (ready for /sequence/ frames) */}
-                {SEQUENCE_CONFIG.enabled && (
-                  <canvas
-                    ref={seqCanvasRef}
-                    className="pointer-events-none absolute inset-0 z-10 h-full w-full rounded-2xl"
-                  />
-                )}
-
-                {/* Portrait Chamber with Dual-Tone Navy + Fiery Orange/Cyan Rim Lighting */}
-                <div
-                  ref={portraitWrapRef}
-                  style={
-                    reduced
-                      ? undefined
-                      : {
-                          transform: `perspective(900px) rotateX(${cursorTilt.rx}deg) rotateY(${cursorTilt.ry}deg)`,
-                          transition: 'transform 160ms ease-out',
-                        }
-                  }
-                  className="relative z-10 flex h-52 w-52 items-center justify-center sm:h-60 sm:w-60"
-                >
-                  {/* Fiery orange key-light + electric cyan fill-light aura */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-4 rounded-full opacity-75 blur-xl"
-                    style={{
-                      background:
-                        'conic-gradient(from 210deg, rgba(255,107,44,0.45), rgba(34,211,238,0.42), rgba(139,92,246,0.3), rgba(255,107,44,0.45))',
-                    }}
-                  />
-
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-2 border-cyan-400/50 bg-[#050814] shadow-[0_0_40px_rgba(34,211,238,0.28)]">
-                    {portraitMode === 'dots' ? (
-                      <DotPortraitCanvas src={PROFILE.profileImage} alt={PROFILE.name} />
-                    ) : !imgError ? (
-                      <img
-                        src={PROFILE.profileImage}
-                        alt={PROFILE.name}
-                        onError={() => setImgError(true)}
-                        className="h-full w-full scale-105 object-cover object-top contrast-115 saturate-110"
+              {/* Interactive System Pills */}
+              <div className="mt-3.5 flex flex-wrap justify-center gap-1.5">
+                {HERO_HOTSPOTS.map((spot) => {
+                  const active = activeSpot?.id === spot.id;
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => setActiveSpot(spot)}
+                      className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition-all ${
+                        active
+                          ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_12px_rgba(34,211,238,0.35)]'
+                          : 'border-slate-700/80 bg-slate-950/75 text-slate-300 hover:border-cyan-400/60 hover:text-white'
+                      }`}
+                    >
+                      <span
+                        className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: spot.color }}
                       />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-slate-950 font-['Space_Grotesk'] text-5xl font-bold text-cyan-300">
-                        {PROFILE.monogram}
-                      </div>
-                    )}
-
-                    {/* Dual-tone cinematic lighting wash (orange key + cool cyan shadow + edge vignette) */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                      style={{
-                        background:
-                          'linear-gradient(125deg, rgba(255,94,26,0.24) 0%, transparent 45%, rgba(14,165,233,0.28) 100%)',
-                        mixBlendMode: 'screen',
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                      style={{
-                        background:
-                          'radial-gradient(circle at 50% 42%, transparent 52%, rgba(5,8,20,0.88) 100%)',
-                      }}
-                    />
-
-                    {/* Sweeping holographic scanner line */}
-                    {!reduced && (
-                      <div
-                        aria-hidden="true"
-                        className="holo-scanline pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-transparent via-cyan-300/35 to-transparent"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Surrounding 3D Orbital Core (Desktop) or SVG Calibration Rings (Mobile) */}
-                {isMobile || reduced ? (
-                  <SvgOrbitalOverlay />
-                ) : (
-                  <div className="pointer-events-auto absolute inset-0 z-20">
-                    <CanvasErrorBoundary fallback={<SvgOrbitalOverlay />}>
-                      <Suspense fallback={<SvgOrbitalOverlay />}>
-                        <LazyHeroNeuralCore
-                          isVisible={isVisible}
-                          activeHotspotId={activeSpot?.id ?? null}
-                          onSelectHotspot={(spot) => setActiveSpot(spot)}
-                          scrollProgressRef={scrollProgressRef}
-                        />
-                      </Suspense>
-                    </CanvasErrorBoundary>
-                  </div>
-                )}
-
-                {/* Live Corner Telemetry Micro-Readout + 3D Dot Portrait Mode Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setPortraitMode((m) => (m === 'dots' ? 'photo' : 'dots'))}
-                  className="absolute bottom-2 left-2 z-30 rounded-lg border border-cyan-400/40 bg-slate-950/85 px-2.5 py-1 font-mono text-[9px] font-semibold text-cyan-300 transition-colors hover:border-pink-400 hover:text-pink-200"
-                >
-                  MODE: {portraitMode === 'dots' ? '3D DOT MATRIX' : 'HOLO PHOTO'}
-                </button>
-                <div className="pointer-events-none absolute right-2 bottom-2 z-20 hidden rounded-lg border border-slate-800 bg-slate-950/80 px-2 py-1 font-mono text-[9px] text-slate-400 sm:block">
-                  LOC: <span className="text-orange-300">SPIT.MUMBAI</span>
-                </div>
+                      {spot.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Active AR Target Telemetry Panel */}
+              {/* Active System Insight Panel */}
               <AnimatePresence mode="wait">
                 {activeSpot && (
                   <motion.div
@@ -594,7 +350,7 @@ export function HeroSection({
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? undefined : { opacity: 0, y: 6 }}
                     transition={{ duration: 0.2 }}
-                    className="relative z-20 mt-2 rounded-2xl border border-cyan-500/30 bg-slate-950/90 p-3 backdrop-blur-xl"
+                    className="mt-3 rounded-2xl border border-cyan-500/30 bg-slate-950/90 p-3 backdrop-blur-xl"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -635,7 +391,7 @@ export function HeroSection({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
